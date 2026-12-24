@@ -1159,7 +1159,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
           style={{
             minHeight: 44,
             flexShrink: 0,
-            border: "1.5px solid #171717",
+            border: "1.5px solid #ffffff",
             borderRadius: 8,
             padding: "8px 14px",
             background: "transparent",
@@ -3694,7 +3694,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           padding: isPhone ? "6px 8px" : isCompact ? "8px 10px" : "0 14px",
           gap: isCompact ? 6 : 10,
           background: C.ink,
-          flexWrap: "wrap" as const,
+          flexWrap: isPhone ? "wrap" as const : "nowrap" as const,
+          minWidth: 0,
+          overflow: "hidden",
         }}
       >
         <button
@@ -3770,7 +3772,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           disabled={exportingHtml}
           style={{
             background: "transparent",
-            border: `1.5px solid ${C.gold}`,
+            border: "1.5px solid #ffffff",
             borderRadius: 9,
             color: C.bg,
             fontSize: isPhone ? 11 : 12,
@@ -3779,6 +3781,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             padding: isCompact ? "7px 5px" : "7px 12px",
             minHeight: 44,
             flex: isCompact ? "1 1 30%" : undefined,
+            whiteSpace: "nowrap",
             cursor: exportingHtml ? "default" : "pointer",
           }}
         >
@@ -3793,7 +3796,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           disabled={exportingAll}
           style={{
             background: "transparent",
-            border: `1.5px solid ${C.blue}`,
+            border: "1.5px solid #deded8",
             borderRadius: 9,
             color: C.bg,
             fontSize: isPhone ? 11 : 12,
@@ -3802,6 +3805,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             padding: isCompact ? "7px 5px" : "7px 12px",
             minHeight: 44,
             flex: isCompact ? "1 1 30%" : undefined,
+            whiteSpace: "nowrap",
             cursor: exportingAll ? "default" : "pointer",
           }}
         >
@@ -4699,7 +4703,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     border: 0,
                     borderRadius: 8,
                     background: C.gold,
-                    color: C.ink,
+                    color: "#ffffff",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
@@ -4880,7 +4884,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   minHeight: 46,
                   borderRadius: 8,
                   background: C.gold,
-                  color: C.ink,
+                  color: "#ffffff",
                   fontSize: 14,
                   fontWeight: 700,
                   textDecoration: "none",
@@ -5296,7 +5300,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   border: 0,
                   borderRadius: 8,
                   background: C.gold,
-                  color: C.ink,
+                  color: "#ffffff",
                   fontWeight: 700,
                   cursor:
                     !cropImageDimensions || cropSaving ? "default" : "pointer",
@@ -5531,7 +5535,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     border: 0,
                     borderRadius: 8,
                     background: C.gold,
-                    color: C.ink,
+                    color: "#ffffff",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
