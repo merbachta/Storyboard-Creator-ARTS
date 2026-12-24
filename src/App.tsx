@@ -3847,11 +3847,12 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             <div
               id="scene-format-menu"
               aria-label="Elegir el formato de la escena"
+            onPointerDown={(event) => event.stopPropagation()}
               style={{
                 position: "absolute",
                 top: "calc(100% + 6px)",
                 right: 0,
-                zIndex: 20,
+              zIndex: 1000,
                 width: 190,
                 padding: 5,
                 border: `1px solid ${C.border}`,
@@ -3864,6 +3865,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 <button
                   key={format.aspectRatio}
                   type="button"
+                  onPointerDown={(event) => event.preventDefault()}
                   onClick={() => addFrame(format.aspectRatio)}
                   style={{
                     display: "block",
