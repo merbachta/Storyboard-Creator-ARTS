@@ -2755,7 +2755,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
         const y = startY + (row % rowsPerPage) * (cellH + gap)
 
-        doc.setDrawColor(205, 171, 116)
+        doc.setDrawColor(23, 23, 23)
 
         doc.setLineWidth(0.3)
 
@@ -3040,7 +3040,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               setAssigningImageId(assigningImageId === img.id ? null : img.id)
             }}
             style={{
-              background: "rgba(76,56,25,0.75)",
+              background: "rgba(23,23,23,0.75)",
               border: "none",
               borderRadius: 5,
               color: "#ffffff",
@@ -3068,7 +3068,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 zIndex: 100,
                 minWidth: 140,
                 padding: 4,
-                boxShadow: "0 3px 10px rgba(76,56,25,0.18)",
+                boxShadow: "0 3px 10px rgba(0,0,0,0.18)",
               }}
             >
               {[{ id: null, name: "Sin carpeta" }, ...folders].map((f) => (
@@ -3103,7 +3103,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             openImageCropper(img)
           }}
           style={{
-            background: "rgba(76,56,25,0.75)",
+            background: "rgba(23,23,23,0.75)",
             border: "none",
             borderRadius: 5,
             color: "#ffffff",
@@ -3139,7 +3139,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               removeImage(img.id)
             }}
             style={{
-              background: "rgba(76,56,25,0.75)",
+              background: "rgba(23,23,23,0.75)",
               border: "none",
               borderRadius: 5,
               color: "#ffffff",
@@ -3227,7 +3227,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             openImageCropper(img)
           }}
           style={{
-            background: "rgba(76,56,25,0.75)",
+            background: "rgba(23,23,23,0.75)",
             border: "none",
             borderRadius: 5,
             color: "#ffffff",
@@ -3266,7 +3266,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               removeImage(img.id)
             }}
             style={{
-              background: "rgba(76,56,25,0.75)",
+              background: "rgba(23,23,23,0.75)",
               border: "none",
               borderRadius: 5,
               color: "#ffffff",
@@ -3653,15 +3653,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             ? "200px 1fr"
             : "260px 1fr",
 
-        // Touch headers can grow for a wrapped title and three full-size actions.
-
-        // The storyboard row remains the only flexible row, preventing page overflow.
-
         gridTemplateRows: isPhone
-          ? "auto 7px 44px minmax(0, 1fr) auto"
+          ? "auto 44px minmax(0, 1fr) auto"
           : isCompact
-            ? "auto 7px 44px minmax(0, 1fr)"
-            : "56px 7px 44px minmax(0, 1fr)",
+            ? "auto 44px minmax(0, 1fr)"
+            : "56px 44px minmax(0, 1fr)",
 
         height: "100dvh",
 
@@ -3695,7 +3691,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           gridColumn: "1 / -1",
           display: "flex",
           alignItems: "center",
-          padding: isCompact ? "8px 10px" : "0 14px",
+          padding: isPhone ? "6px 8px" : isCompact ? "8px 10px" : "0 14px",
           gap: isCompact ? 6 : 10,
           background: C.ink,
           flexWrap: "wrap" as const,
@@ -3747,7 +3743,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             fontWeight: 600,
             color: C.bg,
             fontFamily: display,
-            flex: isCompact ? "1 1 calc(100% - 30px)" : undefined,
+            display: isPhone && width < 480 ? "none" : "block",
+            flex: isPhone ? "0 1 auto" : isCompact ? "1 1 auto" : undefined,
             minWidth: 0,
           }}
         >
@@ -3828,10 +3825,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             onClick={() => setAddSceneMenuOpen((open) => !open)}
             style={{
               width: "100%",
-              background: C.gold,
-              border: "none",
+              background: C.ink,
+              border: `1px solid ${C.ink}`,
               borderRadius: 9,
-              color: C.ink,
+              color: "#ffffff",
               fontSize: isPhone ? 11 : 12,
               fontWeight: 700,
               fontFamily: sans,
@@ -3856,7 +3853,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 border: `1px solid ${C.border}`,
                 borderRadius: 9,
                 background: C.surface,
-                boxShadow: "0 4px 14px rgba(76,56,25,0.18)",
+                boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
               }}
             >
               {SCENE_FORMATS.map((format) => (
@@ -3888,7 +3885,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       </div>
 
       {/* Zellige divider */}
-      <div className="zellige-strip" style={{ gridColumn: "1 / -1" }} />
+      {/* No reserved decorative strip; the two layout rows below are header and tabs. */}
 
       {/* Tab bar */}
       <div
@@ -4027,6 +4024,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       <div
         style={{
           overflow: "auto",
+          minWidth: 0,
           padding: isCompact ? "12px" : "14px 18px",
           display: "flex",
           flexDirection: "column",
@@ -4088,7 +4086,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                       isTapTarget || isOver ? C.blue : C.border
                     }`,
 
-                    boxShadow: "0 1px 4px rgba(76,56,25,0.08)",
+                    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
 
                     overflow: "hidden",
 
@@ -4196,7 +4194,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
                       position: "relative",
 
-                      background: isOver ? "rgba(120,174,223,0.12)" : C.bg,
+                      background: isOver ? "rgba(23,23,23,0.06)" : C.bg,
 
                       outline: isOver ? `2px dashed ${C.blue}` : "none",
 
@@ -4515,7 +4513,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   whiteSpace: "nowrap" as const,
                 }}
               >
-                Importez des images pour commencer
+                Importa imágenes para comenzar
               </span>
             )}
             {mobileImages.map(renderFilmstripTile)}
@@ -4550,7 +4548,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
             border: `2px solid ${C.blue}`,
 
-            boxShadow: "0 4px 14px rgba(76,56,25,0.35)",
+            boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
 
             opacity: 0.92,
           }}
@@ -4596,7 +4594,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               borderRadius: 14,
               border: `1px solid ${C.border}`,
               background: C.surface,
-              boxShadow: "0 12px 40px rgba(76,56,25,0.24)",
+              boxShadow: "0 12px 40px rgba(0,0,0,0.24)",
               color: C.ink,
             }}
           >
@@ -5440,7 +5438,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               borderRadius: 14,
               border: `1px solid ${C.border}`,
               background: C.surface,
-              boxShadow: "0 12px 40px rgba(76,56,25,0.24)",
+              boxShadow: "0 12px 40px rgba(0,0,0,0.24)",
               color: C.ink,
             }}
           >
