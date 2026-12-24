@@ -73,33 +73,22 @@ interface Sequence {
   frames: StoryFrame[]
 }
 
-// Sober, institutional palette — Alhambra de Granada exhibit
-
 const C = {
-  bg: "#fdf9f2",
-
+  bg: "#f7f7f5",
   surface: "#ffffff",
-
-  sand: "#e1c6aa",
-
-  ink: "#4c3819",
-
-  inkDim: "#8a7458",
-
-  gold: "#cdab74",
-
-  goldDark: "#b8944f",
-
-  blue: "#78aedf",
-
-  blueDark: "#5c93c4",
-
-  border: "#ddc9a3",
+  sand: "#deded8",
+  ink: "#171717",
+  inkDim: "#707070",
+  gold: "#171717",
+  goldDark: "#3d3d3d",
+  blue: "#a3a3a3",
+  blueDark: "#4a4a4a",
+  border: "#deded8",
 }
 
-const display = "'Fraunces', serif"
+const display = "'Inter', 'Segoe UI', sans-serif"
 
-const sans = "'Work Sans', sans-serif"
+const sans = "'Inter', 'Segoe UI', sans-serif"
 
 // Kept in the same Supabase Storage bucket as images so folders are shared by
 
@@ -523,7 +512,7 @@ async function compressImage(file: File): Promise<File> {
     })
   } catch (error) {
     console.warn(
-      "Impossible de compresser cette image; envoi de l'originale",
+      "No se pudo comprimir esta imagen; se enviará el original",
       error,
     )
     return file
@@ -547,7 +536,7 @@ function waitForImage(url: string): Promise<void> {
     }
     image.onerror = () => {
       window.clearTimeout(timeout)
-      reject(new Error("Impossible de charger cette image depuis son URL."))
+      reject(new Error("No se pudo cargar esta imagen desde su URL."))
     }
     image.src = url
   })
@@ -589,39 +578,38 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
   const json = JSON.stringify(sequences).replace(/</g, "\\u003c")
 
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#4c3819" />
-<title>Les secrets de l'Alhambra à l'IMA: Un objet, une histoire, une expérience </title>
+<meta name="theme-color" content="#171717" />
+<title>Storyboard</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap');
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; min-height: 100%; background: #fdf9f2; color: #4c3819; font-family: 'Work Sans', Arial, sans-serif; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: #f7f7f5; color: #171717; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
   body { -webkit-text-size-adjust: 100%; }
   #app { display: flex; flex-direction: column; min-height: 100dvh; }
-  header { display: flex; align-items: center; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 18px 14px; background: #4c3819; color: #fdf9f2; flex-wrap: wrap; }
-  header h1 { font-family: 'Fraunces', Georgia, serif; font-size: 18px; font-weight: 600; margin: 0; }
-  .zellige { height: 7px; width: 100%; flex-shrink: 0; background-color: #cdab74; background-image: linear-gradient(45deg, #78aedf 25%, transparent 25%, transparent 75%, #78aedf 75%), linear-gradient(45deg, #78aedf 25%, transparent 25%, transparent 75%, #78aedf 75%); background-size: 14px 14px; background-position: 0 0, 7px 7px; }
-  .tabs { display: flex; overflow-x: auto; border-bottom: 1px solid #ddc9a3; background: #ffffff; }
-  .tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: #8a7458; cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap; }
-  .tab.active { color: #4c3819; border-bottom-color: #cdab74; }
+  header { display: flex; align-items: center; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 18px 14px; background: #171717; color: #ffffff; flex-wrap: wrap; }
+  header h1 { font-family: 'Inter', 'Segoe UI', sans-serif; font-size: 18px; font-weight: 700; margin: 0; }
+  .zellige { display: none; }
+  .tabs { display: flex; overflow-x: auto; border-bottom: 1px solid #deded8; background: #ffffff; }
+  .tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: #707070; cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+  .tab.active { color: #171717; border-bottom-color: #171717; }
   main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 16px; }
-  .stage { width: min(100%, 780px); background: #ffffff; border: 1.5px solid #ddc9a3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(76,56,25,0.1); }
-  .frame-counter { font-size: 12px; font-weight: 600; color: #fdf9f2; background: #cdab74; border-radius: 6px; padding: 3px 10px; display: inline-block; margin: 12px 0 0 12px; font-family: 'Fraunces', Georgia, serif; }
-  .image-wrap { width: 100%; aspect-ratio: 16/9; background: #fdf9f2; display: flex; align-items: center; justify-content: center; }
+  .stage { width: min(100%, 780px); background: #ffffff; border: 1.5px solid #deded8; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  .frame-counter { font-size: 12px; font-weight: 600; color: #ffffff; background: #171717; border-radius: 6px; padding: 3px 10px; display: inline-block; margin: 12px 0 0 12px; font-family: 'Inter', 'Segoe UI', sans-serif; }
+  .image-wrap { width: 100%; aspect-ratio: 16/9; background: #f7f7f5; display: flex; align-items: center; justify-content: center; }
   .image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .image-wrap .placeholder { color: #ddc9a3; font-size: 13px; }
-  .caption { padding: 14px 16px; font-size: 15px; font-weight: 500; border-top: 1px solid #ddc9a3; min-height: 20px; }
-  .voice-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #ddc9a3; background: #fdf9f2; }
-  .voice-bar .label { font-size: 12px; color: #8a7458; font-weight: 500; flex: 1; }
-  button.control { min-height: 44px; border: 1.5px solid #4c3819; background: #ffffff; color: #4c3819; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Work Sans', Arial, sans-serif; touch-action: manipulation; }
+  .image-wrap .placeholder { color: #deded8; font-size: 13px; }
+  .caption { padding: 14px 16px; font-size: 15px; font-weight: 500; border-top: 1px solid #deded8; min-height: 20px; }
+  .voice-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #deded8; background: #f7f7f5; }
+  .voice-bar .label { font-size: 12px; color: #707070; font-weight: 500; flex: 1; }
+  button.control { min-height: 44px; border: 1.5px solid #171717; background: #ffffff; color: #171717; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', 'Segoe UI', sans-serif; touch-action: manipulation; }
   button.control:disabled { opacity: 0.35; cursor: default; }
-  button.control.primary { background: #cdab74; color: #fdf9f2; border-color: #cdab74; }
+  button.control.primary { background: #171717; color: #ffffff; border-color: #171717; }
   .nav-row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 780px; justify-content: space-between; }
-  .nav-row .spacer { flex: 1; text-align: center; font-size: 12px; color: #8a7458; font-weight: 600; }
-  footer { text-align: center; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); font-size: 11px; color: #8a7458; }
+  .nav-row .spacer { flex: 1; text-align: center; font-size: 12px; color: #707070; font-weight: 600; }
+  footer { text-align: center; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); font-size: 11px; color: #707070; }
   @media (max-width: 520px) {
     header { padding-left: 14px; padding-right: 14px; }
     header h1 { font-size: 16px; line-height: 1.25; }
@@ -637,7 +625,7 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
 <body>
 <div id="app">
   <header>
-    <h1>Scénarimage — Storyboard interactif</h1>
+    <h1>SB — Storyboard</h1>
   </header>
   <div class="zellige"></div>
   <div class="tabs" id="tabs"></div>
@@ -648,17 +636,17 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
       <div class="caption" id="caption"></div>
       <div class="voice-bar">
         <span class="label" id="voiceLabel"></span>
-        <button class="control primary" id="playBtn">▶ Écouter</button>
+        <button class="control primary" id="playBtn">▶ Escuchar</button>
         <audio id="audioEl" style="display:none"></audio>
       </div>
     </div>
     <div class="nav-row">
-      <button class="control" id="prevBtn">← Précédent</button>
+      <button class="control" id="prevBtn">← Anterior</button>
       <span class="spacer" id="seqLabel"></span>
-      <button class="control" id="nextBtn">Suivant →</button>
+      <button class="control" id="nextBtn">Siguiente →</button>
     </div>
   </main>
-  <footer>Créé avec Scénarimage — Les secrets de l'Alhambra à l'IMA</footer>
+  <footer>Creado con SB Storyboard</footer>
 </div>
 <script>
   var DATA = ${json};
@@ -693,7 +681,7 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
 
     frameCounter.textContent = String(frameIndex + 1).padStart(2, '0') + ' / ' + seq.frames.length;
     seqLabel.textContent = seq.name;
-    captionEl.textContent = frame.caption || 'Pas de légende';
+    captionEl.textContent = frame.caption || 'Sin descripción';
 
     imageWrap.innerHTML = '';
     if (frame.imageDataUrl) {
@@ -703,7 +691,7 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
     } else {
       var ph = document.createElement('span');
       ph.className = 'placeholder';
-      ph.textContent = 'Aucune image';
+      ph.textContent = 'Sin imagen';
       imageWrap.appendChild(ph);
     }
     imageWrap.style.aspectRatio = frame.aspectRatio || '16 / 9';
@@ -711,14 +699,14 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
     audioEl.pause();
     if (frame.audioDataUrl) {
       audioEl.src = frame.audioDataUrl;
-      voiceLabel.textContent = 'Voix off disponible';
+      voiceLabel.textContent = 'Narración disponible';
       playBtn.disabled = false;
-      playBtn.textContent = '▶ Écouter';
+      playBtn.textContent = '▶ Escuchar';
     } else {
       audioEl.removeAttribute('src');
-      voiceLabel.textContent = 'Pas de voix off pour cette scène';
+      voiceLabel.textContent = 'Sin narración para esta escena';
       playBtn.disabled = true;
-      playBtn.textContent = '▶ Écouter';
+      playBtn.textContent = '▶ Escuchar';
     }
 
     prevBtn.disabled = frameIndex === 0 && seqIndex === 0;
@@ -734,8 +722,8 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
       audioEl.pause();
     }
   };
-  audioEl.onended = function () { playBtn.textContent = '▶ Écouter'; };
-  audioEl.onpause = function () { playBtn.textContent = '▶ Écouter'; };
+  audioEl.onended = function () { playBtn.textContent = '▶ Escuchar'; };
+  audioEl.onpause = function () { playBtn.textContent = '▶ Escuchar'; };
   audioEl.onplay = function () { playBtn.textContent = '⏸ Pause'; };
 
   prevBtn.onclick = function () {
@@ -770,18 +758,17 @@ function buildStoryboardHtml(sequences: ExportSequence[]): string {
   const json = JSON.stringify(sequences).replace(/</g, "\\u003c")
 
   return `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#4c3819" />
-<title>Les secrets de l'Alhambra à l'IMA: Un objet, une histoire, une expérience</title>
+<html lang="es"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#171717" />
+<title>Storyboard</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap');
-*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{-webkit-text-size-adjust:100%;background:#fdf9f2;color:#4c3819;font-family:'Work Sans',Arial,sans-serif}header{padding:max(14px,env(safe-area-inset-top)) 18px 14px;background:#4c3819;color:#fdf9f2}h1{margin:0;font:600 clamp(16px,2.5vw,21px) 'Fraunces',Georgia,serif;line-height:1.25}.zellige{height:7px;background-color:#cdab74;background-image:linear-gradient(45deg,#78aedf 25%,transparent 25%,transparent 75%,#78aedf 75%),linear-gradient(45deg,#78aedf 25%,transparent 25%,transparent 75%,#78aedf 75%);background-size:14px 14px;background-position:0 0,7px 7px}.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #ddc9a3;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{min-height:44px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#8a7458;font:600 13px 'Work Sans',Arial,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.tab.active{color:#4c3819;border-bottom-color:#cdab74}main{padding:clamp(12px,2.5vw,28px)}h2{max-width:1400px;margin:0 auto 14px;font:600 18px 'Fraunces',Georgia,serif}.board{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;align-items:start}.card{min-width:0;overflow:hidden;background:#fff;border:1.5px solid #ddc9a3;border-radius:10px;box-shadow:0 1px 5px rgba(76,56,25,.08)}.card-top{padding:6px 8px;border-bottom:1px solid #ddc9a3}.number{display:inline-block;padding:2px 7px;border-radius:5px;background:#cdab74;color:#fdf9f2;font:600 12px 'Fraunces',Georgia,serif}.image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#fdf9f2;color:#ddc9a3;font-size:13px}.image img{display:block;width:100%;height:100%;object-fit:cover}.caption{min-height:45px;padding:10px;border-top:1px solid #ddc9a3;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.voice{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #ddc9a3;background:#fdf9f2;color:#8a7458;font-size:11px}.voice button{min-height:44px;padding:8px 12px;border:1.5px solid #cdab74;border-radius:7px;background:#cdab74;color:#fdf9f2;font:600 12px 'Work Sans',Arial,sans-serif;cursor:pointer;touch-action:manipulation}footer{padding:10px;text-align:center;color:#8a7458;font-size:11px;padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(max-width:520px){header{padding-left:14px;padding-right:14px}main{padding:12px}.board{grid-template-columns:1fr;gap:12px}.card{border-radius:9px}.caption{font-size:14px;padding:12px}.voice{padding:10px 12px}.voice button{flex:0 0 auto}}
-</style></head><body><header><h1>Les secrets de l'Alhambra à l'IMA: Un objet, une histoire, une expérience</h1></header><div class="zellige"></div><nav class="tabs" id="tabs"></nav><main><h2 id="heading"></h2><section class="board" id="board" aria-label="Storyboard"></section></main><footer>Storyboard interactif</footer>
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{-webkit-text-size-adjust:100%;background:#f7f7f5;color:#171717;font-family:'Inter','Segoe UI',Arial,sans-serif}header{padding:max(14px,env(safe-area-inset-top)) 18px 14px;background:#171717;color:#ffffff}h1{margin:0;font:700 clamp(16px,2.5vw,21px) 'Inter','Segoe UI',sans-serif;line-height:1.25}.zellige{display:none}.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #deded8;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{min-height:44px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#707070;font:600 13px 'Inter','Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.tab.active{color:#171717;border-bottom-color:#171717}main{padding:clamp(12px,2.5vw,28px)}h2{max-width:1400px;margin:0 auto 14px;font:700 18px 'Inter','Segoe UI',sans-serif}.board{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;align-items:start}.card{min-width:0;overflow:hidden;background:#fff;border:1.5px solid #deded8;border-radius:10px;box-shadow:0 1px 5px rgba(0,0,0,.08)}.card-top{padding:6px 8px;border-bottom:1px solid #deded8}.number{display:inline-block;padding:2px 7px;border-radius:5px;background:#171717;color:#fff;font:700 12px 'Inter','Segoe UI',sans-serif}.image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#f7f7f5;color:#707070;font-size:13px}.image img{display:block;width:100%;height:100%;object-fit:cover}.caption{min-height:45px;padding:10px;border-top:1px solid #deded8;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.voice{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #deded8;background:#f7f7f5;color:#707070;font-size:11px}.voice button{min-height:44px;padding:8px 12px;border:1.5px solid #171717;border-radius:7px;background:#171717;color:#fff;font:600 12px 'Inter','Segoe UI',sans-serif;cursor:pointer;touch-action:manipulation}footer{padding:10px;text-align:center;color:#707070;font-size:11px;padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(max-width:520px){header{padding-left:14px;padding-right:14px}main{padding:12px}.board{grid-template-columns:1fr;gap:12px}.card{border-radius:9px}.caption{font-size:14px;padding:12px}.voice{padding:10px 12px}.voice button{flex:0 0 auto}}
+</style></head><body><header><h1>SB — Storyboard</h1></header><div class="zellige"></div><nav class="tabs" id="tabs"></nav><main><h2 id="heading"></h2><section class="board" id="board" aria-label="Storyboard"></section></main><footer>Creado con SB Storyboard</footer>
 <script>
 var DATA=${json},seqIndex=0,activeAudio=null,activeButton=null;
 var tabs=document.getElementById('tabs'),heading=document.getElementById('heading'),board=document.getElementById('board');
-function stopAudio(){if(activeAudio)activeAudio.pause();if(activeButton)activeButton.textContent='▶ Écouter';activeAudio=null;activeButton=null}
+function stopAudio(){if(activeAudio)activeAudio.pause();if(activeButton)activeButton.textContent='▶ Escuchar';activeAudio=null;activeButton=null}
 function renderTabs(){tabs.innerHTML='';DATA.forEach(function(seq,i){var tab=document.createElement('button');tab.className='tab'+(i===seqIndex?' active':'');tab.textContent=seq.name;tab.onclick=function(){stopAudio();seqIndex=i;render()};tabs.appendChild(tab)})}
-function render(){var seq=DATA[seqIndex];heading.textContent=seq.name;board.innerHTML='';seq.frames.forEach(function(frame,index){var card=document.createElement('article');card.className='card';var top=document.createElement('div');top.className='card-top';var number=document.createElement('span');number.className='number';number.textContent=String(index+1).padStart(2,'0');top.appendChild(number);var image=document.createElement('div');image.className='image';image.style.aspectRatio=frame.aspectRatio||'16 / 9';if(frame.imageDataUrl){var img=document.createElement('img');img.src=frame.imageDataUrl;img.alt='Scène '+(index+1);image.appendChild(img)}else image.textContent='Aucune image';var caption=document.createElement('div');caption.className='caption';caption.textContent=frame.caption||'Pas de légende';var voice=document.createElement('div');voice.className='voice';if(frame.audioDataUrl){var label=document.createElement('span');label.textContent='Voix off disponible';var button=document.createElement('button');button.textContent='▶ Écouter';var audio=new Audio(frame.audioDataUrl);button.onclick=function(){if(activeAudio===audio&&!audio.paused){stopAudio();return}stopAudio();activeAudio=audio;activeButton=button;audio.play();button.textContent='⏸ Pause'};audio.onended=stopAudio;audio.onpause=function(){if(activeAudio===audio)stopAudio()};voice.appendChild(label);voice.appendChild(button)}else voice.textContent='Pas de voix off pour cette scène';card.appendChild(top);card.appendChild(image);card.appendChild(caption);card.appendChild(voice);board.appendChild(card)});renderTabs()}
+function render(){var seq=DATA[seqIndex];heading.textContent=seq.name;board.innerHTML='';seq.frames.forEach(function(frame,index){var card=document.createElement('article');card.className='card';var top=document.createElement('div');top.className='card-top';var number=document.createElement('span');number.className='number';number.textContent=String(index+1).padStart(2,'0');top.appendChild(number);var image=document.createElement('div');image.className='image';image.style.aspectRatio=frame.aspectRatio||'16 / 9';if(frame.imageDataUrl){var img=document.createElement('img');img.src=frame.imageDataUrl;img.alt='Escena '+(index+1);image.appendChild(img)}else image.textContent='Sin imagen';var caption=document.createElement('div');caption.className='caption';caption.textContent=frame.caption||'Sin descripción';var voice=document.createElement('div');voice.className='voice';if(frame.audioDataUrl){var label=document.createElement('span');label.textContent='Narración disponible';var button=document.createElement('button');button.textContent='▶ Escuchar';var audio=new Audio(frame.audioDataUrl);button.onclick=function(){if(activeAudio===audio&&!audio.paused){stopAudio();return}stopAudio();activeAudio=audio;activeButton=button;audio.play();button.textContent='⏸ Pausar'};audio.onended=stopAudio;audio.onpause=function(){if(activeAudio===audio)stopAudio()};voice.appendChild(label);voice.appendChild(button)}else voice.textContent='Sin narración para esta escena';card.appendChild(top);card.appendChild(image);card.appendChild(caption);card.appendChild(voice);board.appendChild(card)});renderTabs()}
 render();
 </script></body></html>`
 }
@@ -945,7 +932,7 @@ function FrameVoiceOver({
 
         borderRadius: 7,
 
-        color: danger ? C.blueDark : active ? "#fdf9f2" : C.ink,
+        color: danger ? C.blueDark : active ? "#ffffff" : C.ink,
 
         fontSize: 11,
 
@@ -987,7 +974,7 @@ function FrameVoiceOver({
           flex: 1,
         }}
       >
-        {frame.voiceOverUrl ? "Voix enregistrée" : "Voix off"}
+        {frame.voiceOverUrl ? "Narración grabada" : "Narración"}
       </span>
       {!open && !frame.voiceOverUrl && (
         <button
@@ -1005,7 +992,7 @@ function FrameVoiceOver({
             transition: "all 0.12s",
           }}
         >
-          + Ajouter
+          + Agregar
         </button>
       )}
       {(open || frame.voiceOverUrl) && (
@@ -1026,12 +1013,12 @@ function FrameVoiceOver({
                 fontWeight: 600,
               }}
             >
-              Micro refusé
+              Micrófono denegado
             </span>
           )}
-          {!frame.voiceOverUrl && !recording && iconBtn("Enregistrer", start)}
-          {recording && iconBtn("Arrêter", stop, true)}
-          {frame.voiceOverUrl && !playing && iconBtn("Écouter", play)}
+          {!frame.voiceOverUrl && !recording && iconBtn("Grabar", start)}
+          {recording && iconBtn("Detener", stop, true)}
+          {frame.voiceOverUrl && !playing && iconBtn("Escuchar", play)}
           {playing && iconBtn("Pause", stopPlay, true)}
           {frame.voiceOverUrl &&
             iconBtn(
@@ -1090,7 +1077,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
     }
 
     load().catch((err) => {
-      console.error("Impossible de charger le storyboard public", err)
+      console.error("No se pudo cargar el storyboard público", err)
 
       if (!cancelled) setError("Ce storyboard n'est pas disponible.")
     })
@@ -1131,7 +1118,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
           fontFamily: sans,
         }}
       >
-        Chargement du storyboard…
+        Cargando el storyboard…
       </div>
     )
   }
@@ -1147,15 +1134,22 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
   return (
     <div className="public-storyboard">
       <header className="public-storyboard-header">
-        <img
+        <div
           className="public-storyboard-logo"
-          src="/assets/logo-institut-du-monde-arabe.png"
-          alt="Institut du Monde Arabe"
-        />
-        <h1>
-          Les secrets de l'Alhambra à l'IMA: Un objet, une histoire, une
-          expérience
-        </h1>
+          aria-label="Storyboard"
+          style={{
+            display: "grid",
+            placeItems: "center",
+            background: "#ffffff",
+            color: "#171717",
+            fontWeight: 800,
+            fontSize: 16,
+            letterSpacing: "-0.04em",
+          }}
+        >
+          SB
+        </div>
+        <h1>Storyboard</h1>
         <button
           onClick={() =>
             window.location.assign(
@@ -1165,20 +1159,20 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
           style={{
             minHeight: 44,
             flexShrink: 0,
-            border: "1.5px solid #cdab74",
+            border: "1.5px solid #171717",
             borderRadius: 8,
             padding: "8px 14px",
             background: "transparent",
-            color: "#fdf9f2",
+            color: "#ffffff",
             fontWeight: 600,
             cursor: "pointer",
           }}
         >
-          Modifier
+          Editar
         </button>
       </header>
       <div className="zellige-strip" />
-      <nav className="public-storyboard-tabs" aria-label="Séquences">
+      <nav className="public-storyboard-tabs" aria-label="Secuencias">
         {manifest.sequences.map((item, index) => (
           <button
             key={`${item.name}-${index}`}
@@ -1213,22 +1207,22 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
                 {frame.imageUrl ? (
                   <img
                     src={frame.imageUrl}
-                    alt={`Scène ${index + 1}`}
+                    alt={`Escena ${index + 1}`}
                     loading="lazy"
                     decoding="async"
                   />
                 ) : (
-                  <span>Aucune image</span>
+                  <span>Sin imagen</span>
                 )}
               </div>
               <div className="public-storyboard-caption">
-                {frame.caption || "Pas de légende"}
+                {frame.caption || "Sin descripción"}
               </div>
               <div className="public-storyboard-voice">
                 <span>
                   {frame.audioUrl
-                    ? "Voix off disponible"
-                    : "Pas de voix off pour cette scène"}
+                    ? "Narración disponible"
+                    : "Sin narración para esta escena"}
                 </span>
                 {frame.audioUrl && (
                   <button
@@ -1258,7 +1252,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
                     {playingAudio?.src === frame.audioUrl &&
                     !playingAudio.paused
                       ? "Pause"
-                      : "Écouter"}
+                      : "Escuchar"}
                   </button>
                 )}
               </div>
@@ -1279,7 +1273,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   const [folders, setFolders] = useState<Folder[]>([])
 
   const [sequences, setSequences] = useState<Sequence[]>(() => [
-    makeSequence("Séquence 1"),
+    makeSequence("Secuencia 1"),
   ])
 
   const [activeSeqId, setActiveSeqId] = useState<string>(() => "")
@@ -1468,14 +1462,14 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       setSettingsUnlocked(true)
     } catch (error) {
       console.error(
-        "Impossible de déverrouiller le réglage des modifications",
+        "No se pudo desbloquear el ajuste",
         error,
       )
 
       setModificationsError(
         error instanceof Error
           ? error.message
-          : "Impossible de vérifier le code.",
+          : "No se pudo verificar el código.",
       )
     } finally {
       setSettingsBusy(false)
@@ -1496,14 +1490,14 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       setModificationsEnabled(savedValue)
     } catch (error) {
       console.error(
-        "Impossible d'enregistrer le réglage des modifications",
+        "No se pudo guardar el ajuste",
         error,
       )
 
       setModificationsError(
         error instanceof Error
           ? error.message
-          : "Impossible d'enregistrer le réglage.",
+          : "No se pudo guardar el ajuste.",
       )
     } finally {
       setSettingsBusy(false)
@@ -1560,7 +1554,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         })
 
         .catch((err) =>
-          console.warn("Impossible d'enregistrer la bibliothèque", err),
+          console.warn("No se pudo guardar la biblioteca", err),
         )
 
       return libraryWriteQueueRef.current
@@ -1591,13 +1585,13 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
       .catch((error: unknown) => {
         console.error(
-          "Impossible de charger le réglage des modifications",
+          "No se pudo cargar el ajuste",
           error,
         )
 
         if (!cancelled)
           setModificationsError(
-            "Impossible de charger le réglage partagé. Réessayez plus tard.",
+            "No se pudo cargar el ajuste compartido. Inténtalo de nuevo.",
           )
       })
 
@@ -1622,7 +1616,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
         .catch((error: unknown) => {
           console.error(
-            "Impossible d'actualiser le réglage partagé des modifications",
+            "No se pudo actualizar el ajuste compartido",
             error,
           )
 
@@ -1725,7 +1719,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 : {}
           }
         } catch (err) {
-          console.warn("Le fichier des dossiers est illisible", err)
+          console.warn("El archivo de carpetas no se puede leer", err)
         }
       }
 
@@ -1765,11 +1759,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
       setLibraryLoaded(true)
     })().catch((error: unknown) => {
-      console.error("Impossible de charger la bibliothèque d'images", error)
+      console.error("No se pudo cargar la biblioteca de imágenes", error)
 
       if (!cancelled) {
         setModificationsError(
-          "Impossible de charger la bibliothèque. Rechargez la page pour réessayer.",
+          "No se pudo cargar la biblioteca. Recarga la página e inténtalo de nuevo.",
         )
 
         setLibraryLoaded(true)
@@ -1804,7 +1798,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       const response = await fetch(manifestUrl, { cache: "no-store" })
       if (!response.ok) {
         throw new Error(
-          `Impossible de charger le storyboard (${response.status}).`,
+          `No se pudo cargar el storyboard (${response.status}).`,
         )
       }
 
@@ -1878,11 +1872,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
     }
 
     loadStoryboardForEditing().catch((error: unknown) => {
-      console.error("Impossible de charger le storyboard à modifier", error)
+      console.error("No se pudo cargar el storyboard para editar", error)
 
       if (!cancelled) {
         setEditLoadError(
-          "Impossible de charger ce storyboard pour le modifier.",
+          "No se pudo cargar este storyboard para editarlo.",
         )
 
         setEditLoading(false)
@@ -1919,7 +1913,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         addedImages.push(await storeImage(file))
       }
     } catch (error) {
-      console.error("Impossible d'importer les images", error)
+      console.error("No se pudieron importar las imágenes", error)
 
       window.alert(
         `Certaines images n'ont pas pu être importées: ${
@@ -2003,11 +1997,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       setImageUrlInput("")
       setImageUrlDialogOpen(false)
     } catch (error) {
-      console.error("Impossible d'ajouter l'image par URL", error)
+      console.error("No se pudo agregar la imagen mediante URL", error)
       setImageUrlError(
         error instanceof Error
           ? error.message
-          : "Impossible de charger cette image.",
+          : "No se pudo cargar esta imagen.",
       )
     } finally {
       setUploading(false)
@@ -2261,7 +2255,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         ),
       )
       const context = canvas.getContext("2d")
-      if (!context) throw new Error("Impossible de préparer le recadrage.")
+      if (!context) throw new Error("No se pudo preparar el recorte.")
 
       context.drawImage(
         source,
@@ -2278,7 +2272,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         canvas.toBlob(resolve, "image/webp", WEBP_QUALITY),
       )
       if (!croppedBlob) {
-        throw new Error("Impossible de générer l'image recadrée.")
+        throw new Error("No se pudo generar la imagen recortada.")
       }
 
       const extension =
@@ -2326,13 +2320,13 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       setCropImage(null)
       setCropTargetFrameId(null)
     } catch (error) {
-      console.error("Impossible de recadrer l'image", error)
+      console.error("No se pudo recortar la imagen", error)
       setCropError(
         error instanceof DOMException && error.name === "SecurityError"
           ? "Ce site n'autorise pas le recadrage depuis l'URL. Téléchargez l'image puis importez-la depuis votre appareil."
           : error instanceof Error
             ? error.message
-            : "Impossible de recadrer cette image.",
+            : "No se pudo recortar esta imagen.",
       )
     } finally {
       setCropSaving(false)
@@ -2362,7 +2356,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       const { error } = await supabase.storage.from(BUCKET).remove([imageId])
 
       if (error)
-        console.error("Impossible de supprimer l'image du stockage", error)
+        console.error("No se pudo eliminar la imagen del almacenamiento", error)
     }
   }
 
@@ -2381,7 +2375,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   const addFolder = () => {
     const id = `folder-${Date.now()}`
 
-    const next = [...folders, { id, name: "Nouveau dossier", collapsed: false }]
+    const next = [...folders, { id, name: "Nueva carpeta", collapsed: false }]
 
     setFolders(next)
 
@@ -2391,7 +2385,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
     setEditingFolderId(id)
 
-    setEditingFolderName("Nouveau dossier")
+    setEditingFolderName("Nueva carpeta")
 
     setTimeout(() => folderInputRef.current?.focus(), 50)
   }
@@ -2423,7 +2417,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
     if (editingFolderId) {
       const next = folders.map((f) =>
         f.id === editingFolderId
-          ? { ...f, name: editingFolderName.trim() || "Dossier" }
+          ? { ...f, name: editingFolderName.trim() || "Carpeta" }
           : f,
       )
 
@@ -2436,7 +2430,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   }
 
   const addSequence = () => {
-    const seq = makeSequence(`Séquence ${sequences.length + 1}`)
+    const seq = makeSequence(`Secuencia ${sequences.length + 1}`)
 
     setSequences((prev) => [...prev, seq])
 
@@ -2826,7 +2820,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
           doc.setTextColor(120, 174, 223)
 
-          doc.text("Voix off enregistrée", x + 2, captionY + 4)
+          doc.text("Narración grabada", x + 2, captionY + 4)
         }
       }
     }
@@ -2919,7 +2913,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       setLinkCopied(false)
       setLinkCopyError(null)
     } catch (err) {
-      console.error("Impossible de publier le storyboard interactif", err)
+      console.error("No se pudo publicar el storyboard interactivo", err)
 
       window.alert(
         `Le storyboard interactif n'a pas pu être publié: ${
@@ -2943,7 +2937,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           fontFamily: sans,
         }}
       >
-        Chargement du storyboard à modifier…
+        Cargando el storyboard para editar…
       </div>
     )
   }
@@ -3049,7 +3043,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               background: "rgba(76,56,25,0.75)",
               border: "none",
               borderRadius: 5,
-              color: "#fdf9f2",
+              color: "#ffffff",
               width: 20,
               height: 20,
               fontSize: 10,
@@ -3058,7 +3052,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               alignItems: "center",
               justifyContent: "center",
             }}
-            title="Déplacer dans un dossier"
+            title="Mover a una carpeta"
           >
             ⌄
           </button>
@@ -3077,7 +3071,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 boxShadow: "0 3px 10px rgba(76,56,25,0.18)",
               }}
             >
-              {[{ id: null, name: "Sans dossier" }, ...folders].map((f) => (
+              {[{ id: null, name: "Sin carpeta" }, ...folders].map((f) => (
                 <div
                   key={f.id ?? "none"}
                   onClick={(e) => {
@@ -3101,8 +3095,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         </div>
         <button
           type="button"
-          aria-label={`Recadrer ${img.name}`}
-          title="Recadrer"
+          aria-label={`Recortar ${img.name}`}
+          title="Recortar"
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation()
@@ -3112,7 +3106,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             background: "rgba(76,56,25,0.75)",
             border: "none",
             borderRadius: 5,
-            color: "#fdf9f2",
+            color: "#ffffff",
             width: 20,
             height: 20,
             cursor: "pointer",
@@ -3148,7 +3142,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               background: "rgba(76,56,25,0.75)",
               border: "none",
               borderRadius: 5,
-              color: "#fdf9f2",
+              color: "#ffffff",
               width: 20,
               height: 20,
               fontSize: 11,
@@ -3225,8 +3219,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       >
         <button
           type="button"
-          aria-label={`Recadrer ${img.name}`}
-          title="Recadrer"
+          aria-label={`Recortar ${img.name}`}
+          title="Recortar"
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation()
@@ -3236,7 +3230,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             background: "rgba(76,56,25,0.75)",
             border: "none",
             borderRadius: 5,
-            color: "#fdf9f2",
+            color: "#ffffff",
             width: 19,
             height: 19,
             cursor: "pointer",
@@ -3265,7 +3259,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         {modificationsEnabled && (
           <button
             type="button"
-            aria-label={`Supprimer ${img.name}`}
+            aria-label={`Eliminar ${img.name}`}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation()
@@ -3275,7 +3269,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               background: "rgba(76,56,25,0.75)",
               border: "none",
               borderRadius: 5,
-              color: "#fdf9f2",
+              color: "#ffffff",
               width: 19,
               height: 19,
               fontSize: 10,
@@ -3325,56 +3319,56 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       left: "0%",
       top: "0%",
       cursor: "nwse-resize",
-      label: "coin supérieur gauche",
+      label: "esquina superior izquierda",
     },
     {
       id: "n",
       left: "50%",
       top: "0%",
       cursor: "ns-resize",
-      label: "bord supérieur",
+      label: "borde superior",
     },
     {
       id: "ne",
       left: "100%",
       top: "0%",
       cursor: "nesw-resize",
-      label: "coin supérieur droit",
+      label: "esquina superior derecha",
     },
     {
       id: "e",
       left: "100%",
       top: "50%",
       cursor: "ew-resize",
-      label: "bord droit",
+      label: "borde derecho",
     },
     {
       id: "se",
       left: "100%",
       top: "100%",
       cursor: "nwse-resize",
-      label: "coin inférieur droit",
+      label: "esquina inferior derecha",
     },
     {
       id: "s",
       left: "50%",
       top: "100%",
       cursor: "ns-resize",
-      label: "bord inférieur",
+      label: "borde inferior",
     },
     {
       id: "sw",
       left: "0%",
       top: "100%",
       cursor: "nesw-resize",
-      label: "coin inférieur gauche",
+      label: "esquina inferior izquierda",
     },
     {
       id: "w",
       left: "0%",
       top: "50%",
       cursor: "ew-resize",
-      label: "bord gauche",
+      label: "borde izquierdo",
     },
   ]
   const cropOutputWidth = cropImageDimensions
@@ -3410,7 +3404,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             flex: 1,
           }}
         >
-          Bibliothèque ({images.length})
+          Biblioteca ({images.length})
         </span>
         <button
           onClick={addFolder}
@@ -3425,9 +3419,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             cursor: "pointer",
             fontFamily: sans,
           }}
-          title="Nouveau dossier"
+          title="Nueva carpeta"
         >
-          + dossier
+          + Carpeta
         </button>
       </div>
 
@@ -3452,7 +3446,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             fontFamily: sans,
           }}
         >
-          {uploading ? "Optimisation et envoi…" : "+ Image"}
+          {uploading ? "Optimizando…" : "+ Imagen"}
         </button>
       </div>
       {isCompact && (
@@ -3466,7 +3460,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             textAlign: "center",
           }}
         >
-          Glissez une image vers une scène
+          Arrastra una imagen a una escena
         </div>
       )}
 
@@ -3492,9 +3486,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               fontFamily: sans,
             }}
           >
-            Importez des images pour
+            Importa imágenes para
             <br />
-            commencer votre storyboard
+            comenzar tu storyboard
           </div>
         )}
         {folders.map((folder) => {
@@ -3612,7 +3606,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                         textAlign: "center",
                       }}
                     >
-                      Vide
+                      Vacía
                     </div>
                   ) : (
                     folderImages.map(renderImageTile)
@@ -3637,7 +3631,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   marginBottom: 2,
                 }}
               >
-                Sans dossier
+                Sin carpeta
               </div>
             )}
             {ungrouped.map(renderImageTile)}
@@ -3714,8 +3708,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             setSettingsUnlocked(false)
             setModificationsError(null)
           }}
-          aria-label="Ouvrir les paramètres de modifications"
-          title="Paramètres"
+          aria-label="Abrir ajustes"
+          title="Ajustes"
           style={{
             border: 0,
             padding: 0,
@@ -3727,17 +3721,25 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             borderRadius: 4,
           }}
         >
-          <img
-            src="/assets/logo-institut-du-monde-arabe.png"
-            alt="Institut du Monde Arabe"
+          <div
+            aria-label="Storyboard"
             style={{
               width: isPhone ? 42 : 48,
               height: isPhone ? 42 : 48,
-              objectFit: "contain",
+              display: "grid",
+              placeItems: "center",
               flexShrink: 0,
-              borderRadius: 4,
+              borderRadius: 8,
+              background: "#ffffff",
+              color: "#171717",
+              fontFamily: sans,
+              fontSize: isPhone ? 14 : 16,
+              fontWeight: 800,
+              letterSpacing: "-0.04em",
             }}
-          />
+          >
+            SB
+          </div>
         </button>
         <span
           style={{
@@ -3749,8 +3751,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             minWidth: 0,
           }}
         >
-          Les secrets de l'Alhambra à l'IMA: Un objet, une histoire, une
-          expérience
+          Storyboard
         </span>
         {!isCompact && (
           <span
@@ -3762,7 +3763,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             }}
           >
             {activeSeq?.frames.filter((f) => f.imageId).length ?? 0}/
-            {activeSeq?.frames.length ?? 0} scènes
+            {activeSeq?.frames.length ?? 0} escenas
           </span>
         )}
 
@@ -3785,10 +3786,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           }}
         >
           {exportingHtml
-            ? "Génération…"
+            ? "Generando…"
             : editManifestPath
-              ? "Mettre à jour le lien"
-              : "Exporter storyboard"}
+              ? "Actualizar enlace"
+              : "Exportar storyboard"}
         </button>
         <button
           onClick={exportAllPDF}
@@ -3808,10 +3809,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           }}
         >
           {exportingAll
-            ? "Génération…"
+            ? "Generando…"
             : isCompact
-              ? "Export PDF"
-              : "Exporter tout en PDF"}
+              ? "Exportar PDF"
+              : "Exportar todo a PDF"}
         </button>
         <div
           ref={addSceneMenuRef}
@@ -3839,12 +3840,12 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               cursor: "pointer",
             }}
           >
-            + Scène
+            + Escena
           </button>
           {addSceneMenuOpen && (
             <div
               id="scene-format-menu"
-              aria-label="Choisir le format de la scène"
+              aria-label="Elegir el formato de la escena"
               style={{
                 position: "absolute",
                 top: "calc(100% + 6px)",
@@ -4000,7 +4001,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             display: "flex",
             alignItems: "center",
           }}
-          title="Nouvelle séquence"
+          title="Nueva secuencia"
         >
           +
         </button>
@@ -4110,7 +4111,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                         fontSize: 11,
                         fontWeight: 600,
                         fontFamily: display,
-                        color: "#fdf9f2",
+                        color: "#ffffff",
                         background: C.gold,
                         borderRadius: 5,
                         padding: "1px 7px",
@@ -4134,7 +4135,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                             padding: 0,
                             lineHeight: 1,
                           }}
-                          title="Effacer l'image"
+                          title="Eliminar la imagen"
                         >
                           ↺
                         </button>
@@ -4142,7 +4143,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                       {img && (
                         <button
                           type="button"
-                          aria-label={`Recadrer l'image au format ${formatLabel}`}
+                          aria-label={`Recortar la imagen al formato ${formatLabel}`}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation()
@@ -4157,7 +4158,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                             padding: 0,
                             lineHeight: 1,
                           }}
-                          title="Recadrer au format de la scène"
+                          title="Recortar al formato de la escena"
                         >
                           ✎
                         </button>
@@ -4176,7 +4177,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                           padding: 0,
                           lineHeight: 1,
                         }}
-                        title="Supprimer la scène"
+                        title="Eliminar la escena"
                       >
                         ×
                       </button>
@@ -4259,7 +4260,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     value={frame.caption}
                     onClick={(e) => e.stopPropagation()}
                     onChange={(e) => updateCaption(frame.id, e.target.value)}
-                    placeholder="Légende…"
+                    placeholder="Descripción…"
                     style={{
                       background: C.surface,
                       border: "none",
@@ -4319,7 +4320,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 flex: 1,
               }}
             >
-              Bibliothèque ({images.length})
+              Biblioteca ({images.length})
             </span>
             <>
               <button
@@ -4337,7 +4338,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   fontFamily: sans,
                 }}
               >
-                {uploading ? "Optimisation…" : "+ Image"}
+                {uploading ? "Optimizando…" : "+ Imagen"}
               </button>
               <button
                 onClick={addFolder}
@@ -4354,7 +4355,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   fontFamily: sans,
                 }}
               >
-                + Dossier
+                + Carpeta
               </button>
             </>
           </div>
@@ -4370,7 +4371,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             <select
               value={mobileFolderId}
               onChange={(e) => setMobileFolderId(e.target.value)}
-              aria-label="Afficher un dossier"
+              aria-label="Mostrar una carpeta"
               style={{
                 minHeight: 30,
                 flex: 1,
@@ -4384,8 +4385,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 padding: "0 6px",
               }}
             >
-              <option value="all">Toutes les images</option>
-              <option value="none">Sans dossier</option>
+              <option value="all">Todas las imágenes</option>
+              <option value="none">Sin carpeta</option>
               {folders.map((folder) => (
                 <option key={folder.id} value={folder.id}>
                   {folder.name}
@@ -4417,11 +4418,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     fontFamily: sans,
                   }}
                 >
-                  Renommer
+                  Cambiar nombre
                 </button>
                 <button
                   onClick={() => removeFolder(mobileFolderId)}
-                  aria-label="Supprimer ce dossier"
+                  aria-label="Eliminar esta carpeta"
                   style={{
                     background: "none",
                     border: `1px solid ${C.border}`,
@@ -4447,7 +4448,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   )
                   setSelectedImageId(null)
                 }}
-                aria-label="Déplacer l'image sélectionnée"
+                aria-label="Mover la imagen seleccionada"
                 style={{
                   minHeight: 30,
                   flexBasis: "100%",
@@ -4461,11 +4462,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 }}
               >
                 <option value="none">
-                  Déplacer l'image sélectionnée : sans dossier
+                  Mover la imagen seleccionada: sin carpeta
                 </option>
                 {folders.map((folder) => (
                   <option key={folder.id} value={folder.id}>
-                    Déplacer l'image sélectionnée : {folder.name}
+                    Mover la imagen seleccionada: {folder.name}
                   </option>
                 ))}
               </select>
@@ -4477,7 +4478,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 onChange={(e) => setEditingFolderName(e.target.value)}
                 onBlur={commitFolderName}
                 onKeyDown={(e) => e.key === "Enter" && commitFolderName()}
-                placeholder="Nom du dossier"
+                placeholder="Nombre de la carpeta"
                 style={{
                   minHeight: 30,
                   flexBasis: "100%",
@@ -4610,7 +4611,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 id="settings-title"
                 style={{ flex: 1, margin: 0, font: `600 20px ${display}` }}
               >
-                Paramètres
+                Ajustes
               </h2>
               <button
                 onClick={() => {
@@ -4618,7 +4619,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   setAdminPasscode("")
                   setSettingsUnlocked(false)
                 }}
-                aria-label="Fermer"
+                aria-label="Cerrar"
                 style={{
                   border: 0,
                   background: "transparent",
@@ -4641,7 +4642,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   fontWeight: 600,
                 }}
               >
-                Autoriser la suppression des images
+                Permitir eliminar imágenes
                 <input
                   type="checkbox"
                   checked={modificationsEnabled === true}
@@ -4668,7 +4669,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     fontWeight: 600,
                   }}
                 >
-                  Code d'accès
+                  Código de acceso
                 </label>
                 <input
                   id="settings-passcode"
@@ -4705,7 +4706,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     cursor: "pointer",
                   }}
                 >
-                  {settingsBusy ? "Vérification…" : "Déverrouiller"}
+                  {settingsBusy ? "Verificando…" : "Desbloquear"}
                 </button>
               </form>
             )}
@@ -4720,13 +4721,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
                     .catch((error: unknown) => {
                       console.error(
-                        "Impossible de recharger le réglage des modifications",
+                        "No se pudo recargar el ajuste",
                         error,
                       )
 
-                      setModificationsError(
-                        "Impossible de charger le réglage partagé.",
-                      )
+                      setModificationsError("No se pudo cargar el ajuste compartido.")
                     })
 
                     .finally(() => setSettingsBusy(false))
@@ -4742,7 +4741,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                Réessayer de charger le réglage
+                Reintentar cargar el ajuste
               </button>
             )}
             {modificationsError && (
@@ -4762,9 +4761,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   lineHeight: 1.5,
                 }}
               >
-                Ce réglage partagé contrôle uniquement la suppression des
-                images. L'ajout d'images, le recadrage et la gestion des
-                dossiers restent disponibles.
+                Este ajuste compartido controla únicamente la eliminación de
+                imágenes. Agregar imágenes, recortar y gestionar carpetas
+                sigue disponible.
               </p>
             )}
           </section>
@@ -4908,7 +4907,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     setLinkCopyError(
                       error instanceof Error
                         ? error.message
-                        : "Impossible de copier le lien.",
+                        : "No se pudo copiar el enlace.",
                     )
                   }
                 }}
@@ -4937,7 +4936,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                Fermer
+                Cerrar
               </button>
             </div>
           </section>
@@ -4988,8 +4987,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               }}
             >
               {cropTargetFrameId
-                ? `Recadrer l'image — ${cropAspectFormatLabel}`
-                : "Recadrer l'image"}
+                ? `Recortar la imagen — ${cropAspectFormatLabel}`
+                : "Recortar la imagen"}
             </h2>
             <p
               style={{
@@ -4999,11 +4998,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 lineHeight: 1.5,
               }}
             >
-              Utilisez le zoom pour agrandir l'image, puis déplacez le cadre
-              pour choisir la zone à conserver.
+              Utiliza el zoom para ampliar la imagen y desplaza el marco
+              para elegir la zona que conservar.
               {cropTargetFrameId
-                ? ` Le recadrage respecte le format ${cropAspectFormatLabel}.`
-                : " Redimensionnez librement les bords ou les coins."}
+                ? ` El recorte respeta el formato ${cropAspectFormatLabel}.`
+                : " Cambia libremente el tamaño de los bordes o las esquinas."}
             </p>
             <div
               ref={cropPreviewRef}
@@ -5025,7 +5024,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             >
               <img
                 src={cropImage.url}
-                alt={`Image à recadrer : ${cropImage.name}`}
+                alt={`Imagen para recortar: ${cropImage.name}`}
                 onLoad={(event) => {
                   const dimensions = {
                     width: event.currentTarget.naturalWidth,
@@ -5043,7 +5042,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   setCropError(null)
                 }}
                 onError={() =>
-                  setCropError("Impossible de charger l'image à recadrer.")
+                  setCropError("No se pudo cargar la imagen para recortar.")
                 }
                 style={{
                   position: "absolute",
@@ -5107,7 +5106,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   />
                   <div
                     role="group"
-                    aria-label="Cadre de recadrage"
+                    aria-label="Marco de recorte"
                     onPointerDown={(event) => beginCropGesture(event, "move")}
                     style={{
                       position: "absolute",
@@ -5137,7 +5136,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                       <button
                         key={handle.id}
                         type="button"
-                        aria-label={`Redimensionner par le ${handle.label}`}
+                        aria-label={`Cambiar tamaño desde ${handle.label}`}
                         onPointerDown={(event) =>
                           beginCropGesture(event, handle.id)
                         }
@@ -5172,7 +5171,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     fontSize: 13,
                   }}
                 >
-                  Chargement de l'image…
+                  Cargando la imagen…
                 </span>
               )}
             </div>
@@ -5216,7 +5215,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 aria-live="polite"
                 style={{ color: C.inkDim, fontSize: 12 }}
               >
-                Sélection : {cropOutputWidth} × {cropOutputHeight} px
+                Selección: {cropOutputWidth} × {cropOutputHeight} px
               </span>
               <button
                 type="button"
@@ -5245,7 +5244,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     !cropImageDimensions || cropSaving ? "default" : "pointer",
                 }}
               >
-                Réinitialiser le cadre
+                Restablecer el marco
               </button>
             </div>
             {cropError && (
@@ -5287,7 +5286,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: cropSaving ? "default" : "pointer",
                 }}
               >
-                Annuler
+                Cancelar
               </button>
               <button
                 type="button"
@@ -5306,10 +5305,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 }}
               >
                 {cropSaving
-                  ? "Enregistrement…"
+                  ? "Guardando…"
                   : cropTargetFrameId
-                    ? "Appliquer au format de la scène"
-                    : "Appliquer le recadrage"}
+                    ? "Aplicar al formato de la escena"
+                    : "Aplicar recorte"}
               </button>
             </div>
           </section>
@@ -5352,7 +5351,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 fontSize: 20,
               }}
             >
-              Ajouter une image
+              Agregar una imagen
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
               <button
@@ -5372,7 +5371,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                Depuis un appareil
+                Desde el dispositivo
               </button>
               <button
                 type="button"
@@ -5392,7 +5391,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                Depuis une URL
+                Desde una URL
               </button>
               <button
                 type="button"
@@ -5407,7 +5406,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                Annuler
+                Cancelar
               </button>
             </div>
           </section>
@@ -5449,7 +5448,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               id="image-url-title"
               style={{ margin: "0 0 8px", font: `600 20px ${display}` }}
             >
-              Ajouter une image par URL
+              Agregar una imagen mediante URL
             </h2>
             <p
               style={{
@@ -5459,9 +5458,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                 lineHeight: 1.5,
               }}
             >
-              Utilisez le lien direct vers une image publique (JPG, PNG, WebP,
-              etc.). Si son site bloque l'import, elle restera liée à l'URL
-              d'origine et ne sera pas optimisée.
+              Usa el enlace directo a una imagen pública (JPG, PNG, WebP, etc.).
+              Si el sitio bloquea la importación, permanecerá vinculada a la URL
+              original y no se optimizará.
             </p>
             <form
               onSubmit={(event) => {
@@ -5523,7 +5522,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     cursor: "pointer",
                   }}
                 >
-                  Annuler
+                  Cancelar
                 </button>
                 <button
                   type="submit"
@@ -5539,7 +5538,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                     cursor: "pointer",
                   }}
                 >
-                  {uploading ? "Vérification et optimisation…" : "Ajouter"}
+                  {uploading ? "Verificando y optimizando…" : "Agregar"}
                 </button>
               </div>
             </form>

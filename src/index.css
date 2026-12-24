@@ -1,20 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Fraunces', serif;
-  --font-sans: 'Work Sans', sans-serif;
-
-  --color-bg: #fdf9f2;
+  --font-display: 'Inter', 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --color-bg: #f7f7f5;
   --color-surface: #ffffff;
-  --color-sand: #e1c6aa;
-  --color-ink: #4c3819;
-  --color-ink-dim: #8a7458;
-  --color-gold: #cdab74;
-  --color-gold-dark: #b8944f;
-  --color-blue: #78aedf;
-  --color-blue-dark: #5c93c4;
-  --color-border: #ddc9a3;
+  --color-sand: #deded8;
+  --color-ink: #171717;
+  --color-ink-dim: #707070;
+  --color-gold: #171717;
+  --color-gold-dark: #3d3d3d;
+  --color-blue: #a3a3a3;
+  --color-blue-dark: #4a4a4a;
+  --color-border: #deded8;
 }
 
 * {
@@ -27,9 +25,9 @@ html, body, #root {
   width: 100%;
   margin: 0;
   padding: 0;
-  background: #fdf9f2;
-  color: #4c3819;
-  font-family: 'Work Sans', sans-serif;
+  background: #f7f7f5;
+  color: #171717;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
   overscroll-behavior: none;
 }
 
@@ -48,7 +46,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #78aedf;
+  outline: 2px solid #171717;
   outline-offset: 2px;
 }
 
@@ -62,31 +60,20 @@ input:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e1c6aa;
+  background: #deded8;
   border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #cdab74;
+  background: #171717;
 }
 
-/* Thin zellige-inspired divider strip — restrained Alhambra reference */
-.zellige-strip {
-  height: 7px;
-  width: 100%;
-  flex-shrink: 0;
-  background-color: #cdab74;
-  background-image:
-    linear-gradient(45deg, #78aedf 25%, transparent 25%, transparent 75%, #78aedf 75%),
-    linear-gradient(45deg, #78aedf 25%, transparent 25%, transparent 75%, #78aedf 75%);
-  background-size: 14px 14px;
-  background-position: 0 0, 7px 7px;
-}
+ .zellige-strip { display: none; }
 
 .frame-drop-active {
-  outline: 2px dashed #78aedf !important;
+  outline: 2px dashed #171717 !important;
   outline-offset: -2px;
-  background: rgba(120, 174, 223, 0.1) !important;
+  background: rgba(23, 23, 23, 0.06) !important;
 }
 
 .image-tile {
@@ -99,14 +86,14 @@ input:focus-visible {
 }
 
 .image-tile:hover {
-  border-color: #cdab74 !important;
-  box-shadow: 0 2px 8px rgba(76, 56, 25, 0.14);
+  border-color: #171717 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
 }
 
 .image-tile.is-selected {
-  outline: 2px solid #78aedf;
+  outline: 2px solid #171717;
   outline-offset: 2px;
-  border-color: #78aedf !important;
+  border-color: #171717 !important;
 }
 
 .record-pulse {
@@ -121,7 +108,7 @@ input:focus-visible {
 
 .segment-toggle {
   display: flex;
-  border: 1.5px solid #4c3819;
+  border: 1.5px solid #171717;
   border-radius: 10px;
   overflow: hidden;
   background: #ffffff;
@@ -131,8 +118,8 @@ input:focus-visible {
   flex: 1;
   border: none;
   background: transparent;
-  color: #4c3819;
-  font-family: 'Work Sans', sans-serif;
+  color: #171717;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
   font-weight: 600;
   font-size: 13px;
   padding: 9px 6px;
@@ -141,18 +128,18 @@ input:focus-visible {
 }
 
 .segment-btn.active {
-  background: #cdab74;
-  color: #fdf9f2;
+  background: #171717;
+  color: #ffffff;
 }
 
 .segment-btn + .segment-btn {
-  border-left: 1.5px solid #4c3819;
+  border-left: 1.5px solid #171717;
 }
 
 .public-storyboard {
   min-height: 100%;
-  background: #fdf9f2;
-  color: #4c3819;
+  background: #f7f7f5;
+  color: #171717;
 }
 
 .public-storyboard-header {
@@ -161,8 +148,8 @@ input:focus-visible {
   align-items: center;
   gap: 12px;
   padding: max(14px, env(safe-area-inset-top)) 18px 14px;
-  background: #4c3819;
-  color: #fdf9f2;
+  background: #171717;
+  color: #ffffff;
 }
 
 .public-storyboard-logo {
@@ -178,7 +165,7 @@ input:focus-visible {
   min-width: 0;
   max-width: 1400px;
   margin: 0;
-  font: 600 clamp(16px, 2.5vw, 21px) 'Fraunces', Georgia, serif;
+  font: 700 clamp(16px, 2.5vw, 21px) 'Inter', 'Segoe UI', sans-serif;
   line-height: 1.25;
 }
 
@@ -186,7 +173,7 @@ input:focus-visible {
   display: flex;
   overflow-x: auto;
   background: #ffffff;
-  border-bottom: 1px solid #ddc9a3;
+  border-bottom: 1px solid #deded8;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -201,7 +188,7 @@ input:focus-visible {
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
-  color: #8a7458;
+  color: #707070;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -209,8 +196,8 @@ input:focus-visible {
 }
 
 .public-storyboard-tabs button.active {
-  color: #4c3819;
-  border-bottom-color: #cdab74;
+  color: #171717;
+  border-bottom-color: #171717;
 }
 
 .public-storyboard-main {
@@ -220,7 +207,7 @@ input:focus-visible {
 .public-storyboard-main h2 {
   max-width: 1400px;
   margin: 0 auto 14px;
-  font: 600 18px 'Fraunces', Georgia, serif;
+  font: 700 18px 'Inter', 'Segoe UI', sans-serif;
 }
 
 .public-storyboard-board {
@@ -236,23 +223,23 @@ input:focus-visible {
   min-width: 0;
   overflow: hidden;
   background: #ffffff;
-  border: 1.5px solid #ddc9a3;
+  border: 1.5px solid #deded8;
   border-radius: 10px;
   box-shadow: 0 1px 5px rgba(76, 56, 25, 0.08);
 }
 
 .public-storyboard-number {
   padding: 6px 8px;
-  border-bottom: 1px solid #ddc9a3;
+  border-bottom: 1px solid #deded8;
 }
 
 .public-storyboard-number span {
   display: inline-block;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #cdab74;
-  color: #fdf9f2;
-  font: 600 12px 'Fraunces', Georgia, serif;
+  background: #171717;
+  color: #ffffff;
+  font: 700 12px 'Inter', 'Segoe UI', sans-serif;
 }
 
 .public-storyboard-image {
@@ -260,8 +247,8 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   aspect-ratio: 16 / 9;
-  background: #fdf9f2;
-  color: #ddc9a3;
+  background: #f7f7f5;
+  color: #deded8;
   font-size: 13px;
 }
 
@@ -275,7 +262,7 @@ input:focus-visible {
 .public-storyboard-caption {
   min-height: 45px;
   padding: 10px;
-  border-top: 1px solid #ddc9a3;
+  border-top: 1px solid #deded8;
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -287,19 +274,19 @@ input:focus-visible {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  border-top: 1px solid #ddc9a3;
-  background: #fdf9f2;
-  color: #8a7458;
+  border-top: 1px solid #deded8;
+  background: #f7f7f5;
+  color: #707070;
   font-size: 11px;
 }
 
 .public-storyboard-voice button {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1.5px solid #cdab74;
+  border: 1.5px solid #171717;
   border-radius: 7px;
-  background: #cdab74;
-  color: #fdf9f2;
+  background: #171717;
+  color: #ffffff;
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
@@ -307,7 +294,7 @@ input:focus-visible {
 
 .public-storyboard-footer {
   padding: 10px 10px max(10px, env(safe-area-inset-bottom));
-  color: #8a7458;
+  color: #707070;
   font-size: 11px;
   text-align: center;
 }
