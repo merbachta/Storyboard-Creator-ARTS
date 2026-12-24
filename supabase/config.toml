@@ -1,0 +1,6 @@
+project_id = "storyboard-creator-with-image-bank"
+
+[functions.make-server-c6ddaedf]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/make-server-c6ddaedf/index.ts"
