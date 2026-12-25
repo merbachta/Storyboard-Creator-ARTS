@@ -195,7 +195,7 @@ async function toDataUrl(url: string): Promise<string | null> {
     const res = await fetch(url)
 
     if (!res.ok) {
-      console.warn(`Export: échec du téléchargement (${res.status}) pour`, url)
+      console.warn(`Exportación: error al descargar (${res.status})`, url)
 
       return null
     }
@@ -234,7 +234,7 @@ async function toDataUrl(url: string): Promise<string | null> {
 
       img.onerror = () => {
         console.warn(
-          "Export: format d'image non décodable par le navigateur pour",
+          "Exportación: formato de imagen no compatible",
           url,
         )
 
@@ -248,7 +248,7 @@ async function toDataUrl(url: string): Promise<string | null> {
 
     return dataUrl
   } catch (err) {
-    console.warn("Export: erreur lors du traitement de l'image", url, err)
+    console.warn("Exportación: error al procesar la imagen", url, err)
 
     return null
   }
@@ -527,12 +527,12 @@ function waitForImage(url: string): Promise<void> {
     const image = new Image()
     const timeout = window.setTimeout(() => {
       image.src = ""
-      reject(new Error("Le chargement de l'image a expiré."))
+      reject(new Error("La carga de la imagen agotó el tiempo de espera."))
     }, 15000)
     image.onload = () => {
       window.clearTimeout(timeout)
       if (image.naturalWidth > 0) resolve()
-      else reject(new Error("L'URL ne pointe pas vers une image lisible."))
+      else reject(new Error("La URL no apunta a una imagen que se pueda leer."))
     }
     image.onerror = () => {
       window.clearTimeout(timeout)
@@ -724,7 +724,7 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
   };
   audioEl.onended = function () { playBtn.textContent = '▶ Escuchar'; };
   audioEl.onpause = function () { playBtn.textContent = '▶ Escuchar'; };
-  audioEl.onplay = function () { playBtn.textContent = '⏸ Pause'; };
+  audioEl.onplay = function () { playBtn.textContent = '⏸ Pausar'; };
 
   prevBtn.onclick = function () {
     if (frameIndex > 0) { frameIndex--; }
@@ -1019,7 +1019,7 @@ function FrameVoiceOver({
           {!frame.voiceOverUrl && !recording && iconBtn("Grabar", start)}
           {recording && iconBtn("Detener", stop, true)}
           {frame.voiceOverUrl && !playing && iconBtn("Escuchar", play)}
-          {playing && iconBtn("Pause", stopPlay, true)}
+          {playing && iconBtn("Pausar", stopPlay, true)}
           {frame.voiceOverUrl &&
             iconBtn(
               "✕",
@@ -1057,7 +1057,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
         !manifestPath.startsWith(PUBLIC_STORYBOARD_PREFIX) ||
         manifestPath.includes("..")
       ) {
-        setError("Lien de storyboard invalide.")
+        setError("Enlace de storyboard no válido.")
 
         return
       }
@@ -1079,7 +1079,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
     load().catch((err) => {
       console.error("No se pudo cargar el storyboard público", err)
 
-      if (!cancelled) setError("Ce storyboard n'est pas disponible.")
+      if (!cancelled) setError("Este storyboard no está disponible.")
     })
 
     return () => {
@@ -1251,7 +1251,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
                   >
                     {playingAudio?.src === frame.audioUrl &&
                     !playingAudio.paused
-                      ? "Pause"
+                      ? "Pausar"
                       : "Escuchar"}
                   </button>
                 )}
@@ -1261,7 +1261,7 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
         </section>
       </main>
       <footer className="public-storyboard-footer">
-        Storyboard créé avec Scenarimage
+        Storyboard creado con SB
       </footer>
     </div>
   )
@@ -1622,7 +1622,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
           if (!cancelled)
             setModificationsError(
-              "Le réglage partagé n'a pas pu être actualisé.",
+              "No se pudo actualizar el ajuste compartido.",
             )
         })
     }
@@ -1787,7 +1787,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         !editManifestPath.startsWith(PUBLIC_STORYBOARD_PREFIX) ||
         editManifestPath.includes("..")
       ) {
-        throw new Error("Lien de storyboard invalide.")
+        throw new Error("Enlace de storyboard no válido.")
       }
 
       const manifestUrl = new URL(
@@ -1809,7 +1809,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         !Array.isArray(manifest.sequences) ||
         manifest.sequences.length === 0
       ) {
-        throw new Error("Le storyboard ne contient aucune séquence valide.")
+        throw new Error("El storyboard no contiene ninguna secuencia válida.")
       }
 
       const editorImages = [...images]
@@ -1829,7 +1829,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               image = {
                 id: `remote-${crypto.randomUUID()}`,
 
-                name: `Image de la scène ${frameIndex + 1}`,
+                name: `Imagen de la escena ${frameIndex + 1}`,
 
                 url: frame.imageUrl,
 
@@ -1916,7 +1916,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       console.error("No se pudieron importar las imágenes", error)
 
       window.alert(
-        `Certaines images n'ont pas pu être importées: ${
+        `Algunas imágenes no pudieron importarse: ${
           error instanceof Error ? error.message : "erreur inconnue"
         }`,
       )
@@ -1934,7 +1934,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
     try {
       parsedUrl = new URL(imageUrlInput.trim())
     } catch {
-      setImageUrlError("Saisissez une URL d'image valide.")
+      setImageUrlError("Introduce una URL de imagen válida.")
 
       return
     }
@@ -1945,7 +1945,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       parsedUrl.password
     ) {
       setImageUrlError(
-        "Saisissez une URL publique commençant par http:// ou https://.",
+        "Introduce una URL pública que comience por http:// o https://.",
       )
 
       return
@@ -1989,7 +1989,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         }
       } catch (error) {
         console.info(
-          "L'image reste liée à son URL d'origine (le serveur distant n'autorise pas son import direct).",
+          "La imagen seguirá vinculada a su URL original (el servidor remoto no permite la importación directa).",
           error,
         )
       }
@@ -2199,12 +2199,12 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         await source.decode()
       } catch {
         throw new Error(
-          "Cette image ne peut pas être recadrée depuis son hébergement. Téléchargez-la puis importez-la depuis votre appareil.",
+          "Esta imagen no se puede recortar desde su alojamiento. Descárgala y súbela desde tu dispositivo.",
         )
       }
 
       const preview = cropPreviewRef.current
-      if (!preview) throw new Error("L'aperçu du recadrage est indisponible.")
+      if (!preview) throw new Error("La vista previa del recorte no está disponible.")
       const containerBounds = preview.getBoundingClientRect()
       const imageBounds = getCropImageBounds(
         containerBounds,
@@ -2323,7 +2323,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       console.error("No se pudo recortar la imagen", error)
       setCropError(
         error instanceof DOMException && error.name === "SecurityError"
-          ? "Ce site n'autorise pas le recadrage depuis l'URL. Téléchargez l'image puis importez-la depuis votre appareil."
+          ? "Este sitio no permite recortar desde una URL. Descarga la imagen y súbela desde tu dispositivo."
           : error instanceof Error
             ? error.message
             : "No se pudo recortar esta imagen.",
@@ -2732,7 +2732,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
       doc.setFontSize(14)
 
-      doc.setTextColor(76, 56, 25)
+      doc.setTextColor(23, 23, 23)
 
       doc.text(seq.name, margin, margin + 5)
 
@@ -2775,7 +2775,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               imagePlaced = true
             } catch (err) {
               console.warn(
-                "Export PDF: jsPDF n'a pas pu intégrer l'image",
+                "Exportación PDF: jsPDF no pudo integrar la imagen",
                 img.url,
                 err,
               )
@@ -2793,9 +2793,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
             doc.setFontSize(6)
 
-            doc.setTextColor(76, 56, 25)
+            doc.setTextColor(23, 23, 23)
 
-            doc.text("Image indisponible", x + cellW / 2, y + imgH / 2, {
+            doc.text("Imagen no disponible", x + cellW / 2, y + imgH / 2, {
               align: "center",
             })
           }
@@ -2803,13 +2803,13 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
         doc.setFontSize(6)
 
-        doc.setTextColor(138, 116, 88)
+        doc.setTextColor(112, 112, 112)
 
         doc.text(String(i + 1).padStart(2, "0"), x + 1.5, y + 3.5)
 
         doc.setFontSize(7)
 
-        doc.setTextColor(76, 56, 25)
+        doc.setTextColor(23, 23, 23)
 
         const captionY = y + imgH + 4
 
@@ -2818,14 +2818,14 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         if (frame.voiceOverUrl) {
           doc.setFontSize(6)
 
-          doc.setTextColor(120, 174, 223)
+          doc.setTextColor(74, 74, 74)
 
           doc.text("Narración grabada", x + 2, captionY + 4)
         }
       }
     }
 
-    doc.save("Scenarimage - toutes les sequences.pdf")
+    doc.save("SB - todas las secuencias.pdf")
 
     setExportingAll(false)
   }
@@ -2916,7 +2916,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       console.error("No se pudo publicar el storyboard interactivo", err)
 
       window.alert(
-        `Le storyboard interactif n'a pas pu être publié: ${
+        `El storyboard interactivo no se pudo publicar: ${
           err instanceof Error ? err.message : "erreur inconnue"
         }`,
       )
@@ -3151,7 +3151,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               alignItems: "center",
               justifyContent: "center",
             }}
-            title="Supprimer"
+            title="Eliminar"
           >
             ×
           </button>
@@ -3696,7 +3696,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           background: C.ink,
           flexWrap: isPhone ? "wrap" as const : "nowrap" as const,
           minWidth: 0,
-          overflow: "hidden",
+          overflow: "visible",
+          position: "relative",
+          zIndex: 300,
         }}
       >
         <button
@@ -3847,18 +3849,18 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             <div
               id="scene-format-menu"
               aria-label="Elegir el formato de la escena"
-            onPointerDown={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
               style={{
                 position: "absolute",
                 top: "calc(100% + 6px)",
                 right: 0,
-              zIndex: 1000,
-                width: 190,
-                padding: 5,
-                border: `1px solid ${C.border}`,
-                borderRadius: 9,
+                zIndex: 1000,
+                width: 210,
+                padding: 6,
+                border: "1px solid #171717",
+                borderRadius: 10,
                 background: C.surface,
-                boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
+                boxShadow: "0 10px 28px rgba(0,0,0,0.22)",
               }}
             >
               {SCENE_FORMATS.map((format) => (
@@ -3867,6 +3869,12 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   type="button"
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => addFrame(format.aspectRatio)}
+                  onMouseEnter={(event) => {
+                    event.currentTarget.style.background = "#f0f0ed"
+                  }}
+                  onMouseLeave={(event) => {
+                    event.currentTarget.style.background = "transparent"
+                  }}
                   style={{
                     display: "block",
                     width: "100%",
@@ -4829,8 +4837,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               }}
             >
               {editManifestPath
-                ? "Storyboard mis à jour !"
-                : "Storyboard publié !"}
+                ? "¡Storyboard actualizado!"
+                : "¡Storyboard publicado!"}
             </h2>
             <p
               style={{
@@ -4841,11 +4849,11 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
               }}
             >
               {editManifestPath
-                ? "La version modifiée est disponible à la même adresse."
-                : "Votre storyboard est prêt. Voici le lien à partager."}
+                ? "La versión modificada está disponible en la misma dirección."
+                : "Tu storyboard está listo. Aquí tienes el enlace para compartir."}
             </p>
             <input
-              aria-label="Lien public du storyboard"
+              aria-label="Enlace público del storyboard"
               readOnly
               value={interactiveHtmlUrl}
               onFocus={(event) => event.currentTarget.select()}
@@ -4900,7 +4908,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   try {
                     if (!navigator.clipboard) {
                       throw new Error(
-                        "La copie automatique n'est pas disponible dans ce navigateur.",
+                        "La copia automática no está disponible en este navegador.",
                       )
                     }
                     await navigator.clipboard.writeText(interactiveHtmlUrl)
@@ -4926,7 +4934,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   cursor: "pointer",
                 }}
               >
-                {linkCopied ? "Lien copié !" : "Copier le lien"}
+                {linkCopied ? "¡Enlace copiado!" : "Copiar enlace"}
               </button>
               <button
                 type="button"
@@ -5192,7 +5200,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
             >
               Zoom
               <input
-                aria-label="Zoom du recadrage"
+                aria-label="Zoom de recorte"
                 type="range"
                 min="1"
                 max="3"
