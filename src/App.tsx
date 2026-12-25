@@ -4900,7 +4900,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   textDecoration: "none",
                 }}
               >
-                Ouvrir le lien
+                Abrir el enlace
               </a>
               <button
                 type="button"
