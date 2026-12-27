@@ -134,14 +134,8 @@ app.on("GET", functionRoutePaths("/interactive-html"), async (c) => {
 })
 
 app.on("GET", functionRoutePaths("/modifications"), async (c) => {
-  try {
-    const enabled = await kv.get("storyboard_modifications_enabled")
-    c.header("Cache-Control", "no-store")
-    return c.json({ enabled: typeof enabled === "boolean" ? enabled : true })
-  } catch (error) {
-    console.error("Unable to read the shared modifications setting", error)
-    return c.json({ error: "Unable to read the modifications setting" }, 500)
-  }
+  c.header("Cache-Control", "no-store")
+  return c.json({ enabled: true })
 })
 
 app.on("POST", functionRoutePaths("/modifications"), async (c) => {
@@ -209,13 +203,15 @@ app.on("POST", functionRoutePaths("/storyboards"), async (c) => {
   }
 
   const projectUrl = Deno.env.get("SUPABASE_URL")
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
-  if (!projectUrl || !serviceRoleKey) {
+  const serverKey =
+    Deno.env.get("SUPABASE_SECRET_KEY") ||
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  if (!projectUrl || !serverKey) {
     return c.json({ error: "Supabase storage is not configured" }, 500)
   }
 
   try {
-    const storage = createClient(projectUrl, serviceRoleKey)
+    const storage = createClient(projectUrl, serverKey)
     const { error } = await storage.storage
       .from("storyboard-images")
       .upload(
