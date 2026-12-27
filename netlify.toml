@@ -1,0 +1,16 @@
+[build]
+  command = "corepack pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_SUPABASE_PROJECT_ID = "ygtlhzlpgmpnvtysqbcs"
+  VITE_SUPABASE_ANON_KEY = "sb_publishable_ugRuZl-Sc4YW0vfTMXos5A_d-6O5gxP"
+  VITE_SUPABASE_URL = "https://ygtlhzlpgmpnvtysqbcs.supabase.co"
+  NEXT_PUBLIC_SUPABASE_URL = "https://ygtlhzlpgmpnvtysqbcs.supabase.co"
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ugRuZl-Sc4YW0vfTMXos5A_d-6O5gxP"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
