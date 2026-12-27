@@ -7,7 +7,7 @@ CREATE TABLE kv_store_c6ddaedf (
 );
 */
 
-// View at https://supabase.com/dashboard/project/mhkevmdwiqeiqpsbqrye/database/tables
+// View in the Supabase dashboard: Database -> Tables
 
 // Provides a simple key-value interface for storing application data.
 import { createClient } from "jsr:@supabase/supabase-js@2.49.8"

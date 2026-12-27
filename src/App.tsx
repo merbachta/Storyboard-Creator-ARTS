@@ -9,7 +9,7 @@ import {
 
 import { jsPDF } from "jspdf"
 
-import { supabase, BUCKET } from "./supabaseClient"
+import { supabase, BUCKET, isSupabaseConfigured } from "./supabaseClient"
 
 import { projectId, publicAnonKey } from "../utils/supabase/info"
 
@@ -34,6 +34,48 @@ const SCENE_FORMATS = [
 type SceneAspectRatio = (typeof SCENE_FORMATS)[number]["aspectRatio"]
 
 const DEFAULT_SCENE_ASPECT_RATIO = SCENE_FORMATS[0].aspectRatio
+
+interface ArrowDefinition {
+  id: string
+  label: string
+  category: "camera" | "frame"
+  kind: "horizontal" | "vertical" | "diagonal" | "curve" | "pair" | "arc"
+  rotation?: number
+  mirrored?: boolean
+}
+
+const ARROW_BANK: ArrowDefinition[] = [
+  { id: "camera-pan-left", label: "Paneo izquierda", category: "camera", kind: "horizontal", rotation: 180 },
+  { id: "camera-pan-right", label: "Paneo derecha", category: "camera", kind: "horizontal" },
+  { id: "camera-tilt-up", label: "Inclinación arriba", category: "camera", kind: "vertical", rotation: 270 },
+  { id: "camera-tilt-down", label: "Inclinación abajo", category: "camera", kind: "vertical", rotation: 90 },
+  { id: "camera-dolly-in", label: "Travelling hacia delante", category: "camera", kind: "pair", mirrored: false },
+  { id: "camera-dolly-out", label: "Travelling hacia atrás", category: "camera", kind: "pair", mirrored: true },
+  { id: "camera-truck-left", label: "Desplazamiento izquierda", category: "camera", kind: "horizontal", rotation: 180 },
+  { id: "camera-truck-right", label: "Desplazamiento derecha", category: "camera", kind: "horizontal" },
+  { id: "camera-crane-up", label: "Grúa arriba", category: "camera", kind: "vertical", rotation: 270 },
+  { id: "camera-crane-down", label: "Grúa abajo", category: "camera", kind: "vertical", rotation: 90 },
+  { id: "camera-orbit-left", label: "Órbita izquierda", category: "camera", kind: "arc", rotation: 180 },
+  { id: "camera-orbit-right", label: "Órbita derecha", category: "camera", kind: "arc" },
+  { id: "camera-zoom-in", label: "Zoom interior", category: "camera", kind: "pair", mirrored: false },
+  { id: "camera-zoom-out", label: "Zoom exterior", category: "camera", kind: "pair", mirrored: true },
+  { id: "camera-handheld", label: "Cámara en mano", category: "camera", kind: "curve", rotation: 180 },
+  { id: "frame-up", label: "Mover arriba", category: "frame", kind: "vertical", rotation: 270 },
+  { id: "frame-down", label: "Mover abajo", category: "frame", kind: "vertical", rotation: 90 },
+  { id: "frame-left", label: "Mover izquierda", category: "frame", kind: "horizontal", rotation: 180 },
+  { id: "frame-right", label: "Mover derecha", category: "frame", kind: "horizontal" },
+  { id: "frame-up-left", label: "Mover arriba izquierda", category: "frame", kind: "diagonal", rotation: 225 },
+  { id: "frame-up-right", label: "Mover arriba derecha", category: "frame", kind: "diagonal", rotation: 315 },
+  { id: "frame-down-left", label: "Mover abajo izquierda", category: "frame", kind: "diagonal", rotation: 135 },
+  { id: "frame-down-right", label: "Mover abajo derecha", category: "frame", kind: "diagonal", rotation: 45 },
+  { id: "frame-enter-left", label: "Entrada izquierda", category: "frame", kind: "horizontal" },
+  { id: "frame-enter-right", label: "Entrada derecha", category: "frame", kind: "horizontal", rotation: 180 },
+  { id: "frame-follow-left", label: "Seguimiento izquierda", category: "frame", kind: "curve", rotation: 180 },
+  { id: "frame-follow-right", label: "Seguimiento derecha", category: "frame", kind: "curve" },
+  { id: "frame-rotate-cw", label: "Rotar a la derecha", category: "frame", kind: "arc" },
+  { id: "frame-rotate-ccw", label: "Rotar a la izquierda", category: "frame", kind: "arc", rotation: 180 },
+  { id: "frame-stay", label: "Mantenerse", category: "frame", kind: "pair" },
+]
 
 interface Folder {
   id: string
@@ -61,6 +103,8 @@ interface StoryFrame {
   caption: string
 
   aspectRatio: SceneAspectRatio
+
+  movementIds: string[]
 
   voiceOverUrl: string | null
 }
@@ -166,6 +210,7 @@ function makeFrame(
     imageId: null,
     caption: "",
     aspectRatio,
+    movementIds: [],
     voiceOverUrl: null,
   }
 }
@@ -289,6 +334,8 @@ interface ExportFrame {
 
   aspectRatio: SceneAspectRatio
 
+  movementIds: string[]
+
   imageDataUrl: string | null
 
   audioDataUrl: string | null
@@ -304,6 +351,8 @@ interface PublicStoryboardFrame {
   caption: string
 
   aspectRatio?: SceneAspectRatio
+
+  movementIds?: string[]
 
   imageUrl: string | null
 
@@ -598,7 +647,9 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
   main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 16px; }
   .stage { width: min(100%, 780px); background: #ffffff; border: 1.5px solid #deded8; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
   .frame-counter { font-size: 12px; font-weight: 600; color: #ffffff; background: #171717; border-radius: 6px; padding: 3px 10px; display: inline-block; margin: 12px 0 0 12px; font-family: 'Inter', 'Segoe UI', sans-serif; }
-  .image-wrap { width: 100%; aspect-ratio: 16/9; background: #f7f7f5; display: flex; align-items: center; justify-content: center; }
+  .image-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #f7f7f5; display: flex; align-items: center; justify-content: center; }
+  .movement-marker { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 3; }
+  .movement-marker span { width: 30px; height: 30px; border: 1px solid #deded8; border-radius: 6px; background: rgba(255,255,255,.94); color: #171717; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
   .image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .image-wrap .placeholder { color: #deded8; font-size: 13px; }
   .caption { padding: 14px 16px; font-size: 15px; font-weight: 500; border-top: 1px solid #deded8; min-height: 20px; }
@@ -694,6 +745,23 @@ function buildInteractiveHtml(sequences: ExportSequence[]): string {
       ph.textContent = 'Sin imagen';
       imageWrap.appendChild(ph);
     }
+    if (frame.movementIds && frame.movementIds.length) {
+      var markers = document.createElement('div');
+      markers.className = 'movement-marker';
+      frame.movementIds.forEach(function (movementId) {
+        var marker = document.createElement('span');
+        marker.textContent =
+          movementId.indexOf('left') >= 0 ? '←' :
+          movementId.indexOf('right') >= 0 ? '→' :
+          movementId.indexOf('up') >= 0 ? '↑' :
+          movementId.indexOf('down') >= 0 ? '↓' :
+          movementId.indexOf('rotate') >= 0 ? '↻' :
+          '↔';
+        marker.title = movementId;
+        markers.appendChild(marker);
+      });
+      imageWrap.appendChild(markers);
+    }
     imageWrap.style.aspectRatio = frame.aspectRatio || '16 / 9';
 
     audioEl.pause();
@@ -761,19 +829,79 @@ function buildStoryboardHtml(sequences: ExportSequence[]): string {
 <html lang="es"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#171717" />
 <title>Storyboard</title>
 <style>
-*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{-webkit-text-size-adjust:100%;background:#f7f7f5;color:#171717;font-family:'Inter','Segoe UI',Arial,sans-serif}header{padding:max(14px,env(safe-area-inset-top)) 18px 14px;background:#171717;color:#ffffff}h1{margin:0;font:700 clamp(16px,2.5vw,21px) 'Inter','Segoe UI',sans-serif;line-height:1.25}.zellige{display:none}.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #deded8;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{min-height:44px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#707070;font:600 13px 'Inter','Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.tab.active{color:#171717;border-bottom-color:#171717}main{padding:clamp(12px,2.5vw,28px)}h2{max-width:1400px;margin:0 auto 14px;font:700 18px 'Inter','Segoe UI',sans-serif}.board{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;align-items:start}.card{min-width:0;overflow:hidden;background:#fff;border:1.5px solid #deded8;border-radius:10px;box-shadow:0 1px 5px rgba(0,0,0,.08)}.card-top{padding:6px 8px;border-bottom:1px solid #deded8}.number{display:inline-block;padding:2px 7px;border-radius:5px;background:#171717;color:#fff;font:700 12px 'Inter','Segoe UI',sans-serif}.image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#f7f7f5;color:#707070;font-size:13px}.image img{display:block;width:100%;height:100%;object-fit:cover}.caption{min-height:45px;padding:10px;border-top:1px solid #deded8;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.voice{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #deded8;background:#f7f7f5;color:#707070;font-size:11px}.voice button{min-height:44px;padding:8px 12px;border:1.5px solid #171717;border-radius:7px;background:#171717;color:#fff;font:600 12px 'Inter','Segoe UI',sans-serif;cursor:pointer;touch-action:manipulation}footer{padding:10px;text-align:center;color:#707070;font-size:11px;padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(max-width:520px){header{padding-left:14px;padding-right:14px}main{padding:12px}.board{grid-template-columns:1fr;gap:12px}.card{border-radius:9px}.caption{font-size:14px;padding:12px}.voice{padding:10px 12px}.voice button{flex:0 0 auto}}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{-webkit-text-size-adjust:100%;background:#f7f7f5;color:#171717;font-family:'Inter','Segoe UI',Arial,sans-serif}header{padding:max(14px,env(safe-area-inset-top)) 18px 14px;background:#171717;color:#ffffff}h1{margin:0;font:700 clamp(16px,2.5vw,21px) 'Inter','Segoe UI',sans-serif;line-height:1.25}.zellige{display:none}.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #deded8;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{min-height:44px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#707070;font:600 13px 'Inter','Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}.tab.active{color:#171717;border-bottom-color:#171717}main{padding:clamp(12px,2.5vw,28px)}h2{max-width:1400px;margin:0 auto 14px;font:700 18px 'Inter','Segoe UI',sans-serif}.board{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;align-items:start}.card{min-width:0;overflow:hidden;background:#fff;border:1.5px solid #deded8;border-radius:10px;box-shadow:0 1px 5px rgba(0,0,0,.08)}.card-top{padding:6px 8px;border-bottom:1px solid #deded8}.number{display:inline-block;padding:2px 7px;border-radius:5px;background:#171717;color:#fff;font:700 12px 'Inter','Segoe UI',sans-serif}.image{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#f7f7f5;color:#707070;font-size:13px}.image img{display:block;width:100%;height:100%;object-fit:cover}.movement-marker{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}.movement-marker span{width:30px;height:30px;border:1px solid #deded8;border-radius:6px;background:rgba(255,255,255,.94);color:#171717;display:grid;place-items:center;font-size:18px;font-weight:700}.caption{min-height:45px;padding:10px;border-top:1px solid #deded8;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.voice{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #deded8;background:#f7f7f5;color:#707070;font-size:11px}.voice button{min-height:44px;padding:8px 12px;border:1.5px solid #171717;border-radius:7px;background:#171717;color:#fff;font:600 12px 'Inter','Segoe UI',sans-serif;cursor:pointer;touch-action:manipulation}footer{padding:10px;text-align:center;color:#707070;font-size:11px;padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(max-width:520px){header{padding-left:14px;padding-right:14px}main{padding:12px}.board{grid-template-columns:1fr;gap:12px}.card{border-radius:9px}.caption{font-size:14px;padding:12px}.voice{padding:10px 12px}.voice button{flex:0 0 auto}}
 </style></head><body><header><h1>SB — Storyboard</h1></header><div class="zellige"></div><nav class="tabs" id="tabs"></nav><main><h2 id="heading"></h2><section class="board" id="board" aria-label="Storyboard"></section></main><footer>Creado con SB Storyboard</footer>
 <script>
 var DATA=${json},seqIndex=0,activeAudio=null,activeButton=null;
 var tabs=document.getElementById('tabs'),heading=document.getElementById('heading'),board=document.getElementById('board');
 function stopAudio(){if(activeAudio)activeAudio.pause();if(activeButton)activeButton.textContent='▶ Escuchar';activeAudio=null;activeButton=null}
 function renderTabs(){tabs.innerHTML='';DATA.forEach(function(seq,i){var tab=document.createElement('button');tab.className='tab'+(i===seqIndex?' active':'');tab.textContent=seq.name;tab.onclick=function(){stopAudio();seqIndex=i;render()};tabs.appendChild(tab)})}
-function render(){var seq=DATA[seqIndex];heading.textContent=seq.name;board.innerHTML='';seq.frames.forEach(function(frame,index){var card=document.createElement('article');card.className='card';var top=document.createElement('div');top.className='card-top';var number=document.createElement('span');number.className='number';number.textContent=String(index+1).padStart(2,'0');top.appendChild(number);var image=document.createElement('div');image.className='image';image.style.aspectRatio=frame.aspectRatio||'16 / 9';if(frame.imageDataUrl){var img=document.createElement('img');img.src=frame.imageDataUrl;img.alt='Escena '+(index+1);image.appendChild(img)}else image.textContent='Sin imagen';var caption=document.createElement('div');caption.className='caption';caption.textContent=frame.caption||'Sin descripción';var voice=document.createElement('div');voice.className='voice';if(frame.audioDataUrl){var label=document.createElement('span');label.textContent='Narración disponible';var button=document.createElement('button');button.textContent='▶ Escuchar';var audio=new Audio(frame.audioDataUrl);button.onclick=function(){if(activeAudio===audio&&!audio.paused){stopAudio();return}stopAudio();activeAudio=audio;activeButton=button;audio.play();button.textContent='⏸ Pausar'};audio.onended=stopAudio;audio.onpause=function(){if(activeAudio===audio)stopAudio()};voice.appendChild(label);voice.appendChild(button)}else voice.textContent='Sin narración para esta escena';card.appendChild(top);card.appendChild(image);card.appendChild(caption);card.appendChild(voice);board.appendChild(card)});renderTabs()}
+function render(){var seq=DATA[seqIndex];heading.textContent=seq.name;board.innerHTML='';seq.frames.forEach(function(frame,index){var card=document.createElement('article');card.className='card';var top=document.createElement('div');top.className='card-top';var number=document.createElement('span');number.className='number';number.textContent=String(index+1).padStart(2,'0');top.appendChild(number);var image=document.createElement('div');image.className='image';image.style.aspectRatio=frame.aspectRatio||'16 / 9';if(frame.imageDataUrl){var img=document.createElement('img');img.src=frame.imageDataUrl;img.alt='Escena '+(index+1);image.appendChild(img)}else image.textContent='Sin imagen';if(frame.movementIds&&frame.movementIds.length){var markers=document.createElement('div');markers.className='movement-marker';frame.movementIds.forEach(function(movementId){var marker=document.createElement('span');marker.textContent=movementId.indexOf('left')>=0?'←':movementId.indexOf('right')>=0?'→':movementId.indexOf('up')>=0?'↑':movementId.indexOf('down')>=0?'↓':movementId.indexOf('rotate')>=0?'↻':'↔';marker.title=movementId;markers.appendChild(marker)});image.appendChild(markers)}var caption=document.createElement('div');caption.className='caption';caption.textContent=frame.caption||'Sin descripción';var voice=document.createElement('div');voice.className='voice';if(frame.audioDataUrl){var label=document.createElement('span');label.textContent='Narración disponible';var button=document.createElement('button');button.textContent='▶ Escuchar';var audio=new Audio(frame.audioDataUrl);button.onclick=function(){if(activeAudio===audio&&!audio.paused){stopAudio();return}stopAudio();activeAudio=audio;activeButton=button;audio.play();button.textContent='⏸ Pausar'};audio.onended=stopAudio;audio.onpause=function(){if(activeAudio===audio)stopAudio()};voice.appendChild(label);voice.appendChild(button)}else voice.textContent='Sin narración para esta escena';card.appendChild(top);card.appendChild(image);card.appendChild(caption);card.appendChild(voice);board.appendChild(card)});renderTabs()}
 render();
 </script></body></html>`
 }
 
 // Tracks viewport width so the layout can respond to phone / tablet / desktop sizes
+
+function ArrowGlyph({
+  arrow,
+  size = 34,
+  color = "currentColor",
+}: {
+  arrow: ArrowDefinition
+  size?: number
+  color?: string
+}) {
+  const rotation = arrow.rotation ?? 0
+  const transform = `rotate(${rotation} 24 24)`
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+    >
+      {arrow.kind === "horizontal" && (
+        <g transform={transform}>
+          <path d="M8 24H38" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M30 16L38 24L30 32" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {arrow.kind === "vertical" && (
+        <g transform={transform}>
+          <path d="M8 24H38" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M30 16L38 24L30 32" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {arrow.kind === "diagonal" && (
+        <g transform={transform}>
+          <path d="M8 24H38" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M30 16L38 24L30 32" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {arrow.kind === "pair" && (
+        <g transform={transform}>
+          <path d="M8 18H40M8 30H40" stroke={color} strokeWidth="3" strokeLinecap="round" />
+          <path d="M32 10L40 18L32 26M16 22L8 30L16 38" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {arrow.kind === "curve" && (
+        <g transform={transform}>
+          <path d="M8 38C14 18 22 10 40 10" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M32 4L40 10L32 16" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {arrow.kind === "arc" && (
+        <g transform={transform}>
+          <path d="M38 34C24 38 10 28 10 14" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M4 18L10 14L15 20" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+    </svg>
+  )
+}
 
 function useViewportWidth() {
   const [width, setWidth] = useState(() =>
@@ -1200,10 +1328,36 @@ function PublicStoryboard({ manifestPath }: { manifestPath: string }) {
               <div
                 className="public-storyboard-image"
                 style={{
+                  position: "relative",
                   aspectRatio:
                     frame.aspectRatio ?? DEFAULT_SCENE_ASPECT_RATIO,
                 }}
               >
+                {frame.movementIds?.map((movementId) => {
+                  const arrow = ARROW_BANK.find((item) => item.id === movementId)
+                  return arrow ? (
+                    <span
+                      key={movementId}
+                      title={arrow.label}
+                      style={{
+                        position: "absolute",
+                        left: 8 + (frame.movementIds?.indexOf(movementId) ?? 0) * 34,
+                        bottom: 8,
+                        zIndex: 2,
+                        width: 30,
+                        height: 30,
+                        borderRadius: 6,
+                        background: "rgba(255,255,255,0.92)",
+                        border: "1px solid #deded8",
+                        color: "#171717",
+                        display: "grid",
+                        placeItems: "center",
+                      }}
+                    >
+                      <ArrowGlyph arrow={arrow} size={24} />
+                    </span>
+                  ) : null
+                })}
                 {frame.imageUrl ? (
                   <img
                     src={frame.imageUrl}
@@ -1281,6 +1435,14 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   const [draggingImageId, setDraggingImageId] = useState<string | null>(null)
 
   const [overFrameId, setOverFrameId] = useState<string | null>(null)
+
+  const [draggingFrameId, setDraggingFrameId] = useState<string | null>(null)
+
+  const [draggingArrowId, setDraggingArrowId] = useState<string | null>(null)
+
+  const [overFolderId, setOverFolderId] = useState<string | null>(null)
+
+  const [targetFolderId, setTargetFolderId] = useState<string | null>(null)
 
   const [uploading, setUploading] = useState(false)
 
@@ -1848,6 +2010,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
               aspectRatio: frame.aspectRatio ?? DEFAULT_SCENE_ASPECT_RATIO,
 
+              movementIds: Array.isArray(frame.movementIds)
+                ? frame.movementIds
+                : [],
+
               voiceOverUrl: frame.audioUrl,
             }
           }),
@@ -1900,7 +2066,10 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
     }
   }, [dragPreview])
 
-  const handleUpload = useCallback(async (files: FileList | null) => {
+  const handleUpload = useCallback(async (
+    files: FileList | null,
+    folderId: string | null = null,
+  ) => {
     if (!files) return
 
     setUploading(true)
@@ -1910,7 +2079,8 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       for (const file of Array.from(files).filter((f) =>
         f.type.startsWith("image/"),
       )) {
-        addedImages.push(await storeImage(file))
+        const storedImage = await storeImage(file)
+        addedImages.push(folderId ? { ...storedImage, folderId } : storedImage)
       }
     } catch (error) {
       console.error("No se pudieron importar las imágenes", error)
@@ -1922,11 +2092,16 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       )
     } finally {
       if (addedImages.length > 0) {
-        setImages((prev) => [...prev, ...addedImages])
+        setImages((prev) => {
+          const nextImages = [...prev, ...addedImages]
+          void persistLibrary(folders, nextImages)
+          return nextImages
+        })
       }
+      setTargetFolderId(null)
       setUploading(false)
     }
-  }, [])
+  }, [folders, persistLibrary])
 
   const addImageFromUrl = async () => {
     let parsedUrl: URL
@@ -2503,7 +2678,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   // Desktop drag-and-drop
 
   const handleDragStart = (e: DragEvent, imageId: string) => {
-    e.dataTransfer.effectAllowed = "copy"
+    e.dataTransfer.effectAllowed = "move"
 
     setDraggingImageId(imageId)
   }
@@ -2513,7 +2688,9 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
   const handleFrameDragOver = (e: DragEvent, frameId: string) => {
     e.preventDefault()
 
-    e.dataTransfer.dropEffect = "copy"
+    e.dataTransfer.dropEffect = draggingArrowId
+      ? "copy"
+      : "move"
 
     setOverFrameId(frameId)
   }
@@ -2525,6 +2702,29 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 
     setOverFrameId(null)
 
+    if (draggingFrameId) {
+      updateSeqFrames(reorderFrames(activeSeq.frames, draggingFrameId, frameId))
+      setDraggingFrameId(null)
+      return
+    }
+
+    if (draggingArrowId) {
+      updateSeqFrames(
+        activeSeq.frames.map((frame) =>
+          frame.id === frameId
+            ? {
+                ...frame,
+                movementIds: frame.movementIds.includes(draggingArrowId)
+                  ? frame.movementIds
+                  : [...frame.movementIds, draggingArrowId],
+              }
+            : frame,
+        ),
+      )
+      setDraggingArrowId(null)
+      return
+    }
+
     if (!draggingImageId) return
 
     updateSeqFrames(
@@ -2534,6 +2734,42 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
     )
 
     setDraggingImageId(null)
+  }
+
+  const reorderFrames = (
+    frames: StoryFrame[],
+    sourceFrameId: string,
+    targetFrameId: string,
+  ) => {
+    if (sourceFrameId === targetFrameId) return frames
+
+    const sourceIndex = frames.findIndex((frame) => frame.id === sourceFrameId)
+    const targetIndex = frames.findIndex((frame) => frame.id === targetFrameId)
+    if (sourceIndex < 0 || targetIndex < 0) return frames
+
+    const next = [...frames]
+    const [moved] = next.splice(sourceIndex, 1)
+    next.splice(targetIndex, 0, moved)
+    return next
+  }
+
+  const handleSceneDragStart = (
+    event: DragEvent,
+    frameId: string,
+  ) => {
+    event.stopPropagation()
+    event.dataTransfer.effectAllowed = "move"
+    event.dataTransfer.setData("text/frame-id", frameId)
+    setDraggingFrameId(frameId)
+  }
+
+  const handleArrowDragStart = (
+    event: DragEvent,
+    arrowId: string,
+  ) => {
+    event.dataTransfer.effectAllowed = "copy"
+    event.dataTransfer.setData("text/arrow-id", arrowId)
+    setDraggingArrowId(arrowId)
   }
 
   // Tablet/phone tap-to-place fallback (kept alongside real drag, below, for
@@ -2887,6 +3123,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           frames.push({
             caption: frame.caption || "",
             aspectRatio: frame.aspectRatio ?? DEFAULT_SCENE_ASPECT_RATIO,
+            movementIds: frame.movementIds ?? [],
             imageUrl: img?.url ?? null,
             audioUrl,
           })
@@ -3495,7 +3732,31 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           const folderImages = images.filter((i) => i.folderId === folder.id)
 
           return (
-            <div key={folder.id}>
+            <div
+              key={folder.id}
+              onDragOver={(event) => {
+                event.preventDefault()
+                event.dataTransfer.dropEffect = "move"
+                setOverFolderId(folder.id)
+              }}
+              onDragLeave={() => setOverFolderId((current) =>
+                current === folder.id ? null : current,
+              )}
+              onDrop={(event) => {
+                event.preventDefault()
+                setOverFolderId(null)
+                if (draggingImageId) moveImageToFolder(draggingImageId, folder.id)
+                setDraggingImageId(null)
+              }}
+              style={{
+                borderRadius: 8,
+                outline:
+                  overFolderId === folder.id
+                    ? `2px dashed ${C.blue}`
+                    : "none",
+                outlineOffset: 2,
+              }}
+            >
               <div
                 style={{
                   display: "flex",
@@ -3571,6 +3832,32 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                   {folderImages.length}
                 </span>
                 <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setTargetFolderId(folder.id)
+                    setTimeout(() => fileInputRef.current?.click(), 0)
+                  }}
+                  style={{
+                    width: 22,
+                    height: 22,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: 5,
+                    background: C.surface,
+                    color: C.ink,
+                    fontSize: 14,
+                    lineHeight: 1,
+                    cursor: "pointer",
+                    display: "grid",
+                    placeItems: "center",
+                    padding: 0,
+                  }}
+                  title={`Agregar imagen a ${folder.name}`}
+                  aria-label={`Agregar imagen a ${folder.name}`}
+                >
+                  +
+                </button>
+                <button
                   onClick={(e) => {
                     e.stopPropagation()
                     removeFolder(folder.id)
@@ -3617,10 +3904,37 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           )
         })}
         {ungrouped.length > 0 && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
+          <div
+            onDragOver={(event) => {
+              event.preventDefault()
+              event.dataTransfer.dropEffect = "move"
+              setOverFolderId("none")
+            }}
+            onDragLeave={() => setOverFolderId((current) =>
+              current === "none" ? null : current,
+            )}
+            onDrop={(event) => {
+              event.preventDefault()
+              setOverFolderId(null)
+              if (draggingImageId) moveImageToFolder(draggingImageId, null)
+              setDraggingImageId(null)
+            }}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr",
+              gap: 8,
+              borderRadius: 8,
+              outline:
+                overFolderId === "none"
+                  ? `2px dashed ${C.blue}`
+                  : "none",
+              outlineOffset: 2,
+            }}
+          >
             {folders.length > 0 && (
               <div
                 style={{
+                  gridRow: 1,
                   gridColumn: "1 / -1",
                   fontSize: 11,
                   fontWeight: 600,
@@ -3651,7 +3965,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
           ? "1fr"
           : isCompact
             ? "200px 1fr"
-            : "260px 1fr",
+            : "260px 1fr 220px",
 
         gridTemplateRows: isPhone
           ? "auto 44px minmax(0, 1fr) auto"
@@ -3680,7 +3994,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         multiple
         style={{ display: "none" }}
         onChange={(e) => {
-          handleUpload(e.target.files)
+          handleUpload(e.target.files, targetFolderId)
           e.currentTarget.value = ""
         }}
       />
@@ -3904,6 +4218,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       {/* Tab bar */}
       <div
         style={{
+          gridRow: 2,
           gridColumn: "1 / -1",
           display: "flex",
           alignItems: "stretch",
@@ -4022,6 +4337,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       {!isPhone && (
         <div
           style={{
+            gridRow: 3,
             borderRight: `1px solid ${C.border}`,
             display: "flex",
             flexDirection: "column",
@@ -4037,6 +4353,7 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
       {/* Storyboard — always visible, on every screen size */}
       <div
         style={{
+          gridRow: 3,
           overflow: "auto",
           minWidth: 0,
           padding: isCompact ? "12px" : "14px 18px",
@@ -4118,19 +4435,43 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                       flexShrink: 0,
                     }}
                   >
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        fontFamily: display,
-                        color: "#ffffff",
-                        background: C.gold,
-                        borderRadius: 5,
-                        padding: "1px 7px",
-                      }}
-                    >
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                      <button
+                        type="button"
+                        draggable={!isCompact}
+                        onDragStart={(event) =>
+                          handleSceneDragStart(event, frame.id)
+                        }
+                        onDragEnd={() => setDraggingFrameId(null)}
+                        onClick={(event) => event.stopPropagation()}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          color: C.inkDim,
+                          cursor: "grab",
+                          fontSize: 14,
+                          lineHeight: 1,
+                          padding: "2px",
+                        }}
+                        title="Arrastrar para reorganizar la escena"
+                        aria-label="Reorganizar escena"
+                      >
+                        ⠿
+                      </button>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          fontFamily: display,
+                          color: "#ffffff",
+                          background: C.gold,
+                          borderRadius: 5,
+                          padding: "1px 7px",
+                        }}
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                    </div>
                     <div style={{ display: "flex", gap: 6 }}>
                       {img && (
                         <button
@@ -4215,6 +4556,62 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
                       outlineOffset: -2,
                     }}
                   >
+                    {frame.movementIds.length > 0 && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          left: 8,
+                          bottom: 8,
+                          zIndex: 3,
+                          display: "flex",
+                          gap: 4,
+                        }}
+                        aria-label="Movimientos indicados"
+                      >
+                        {frame.movementIds.map((movementId) => {
+                          const arrow = ARROW_BANK.find(
+                            (item) => item.id === movementId,
+                          )
+                          return arrow ? (
+                            <button
+                              key={movementId}
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                updateSeqFrames(
+                                  activeSeq.frames.map((item) =>
+                                    item.id === frame.id
+                                      ? {
+                                          ...item,
+                                          movementIds: item.movementIds.filter(
+                                            (id) => id !== movementId,
+                                          ),
+                                        }
+                                      : item,
+                                  ),
+                                )
+                              }}
+                              style={{
+                                width: 30,
+                                height: 30,
+                                padding: 0,
+                                borderRadius: 6,
+                                background: "rgba(255,255,255,0.92)",
+                                border: `1px solid ${C.border}`,
+                                color: C.ink,
+                                display: "grid",
+                                placeItems: "center",
+                                boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+                                cursor: "pointer",
+                              }}
+                              title={arrow.label}
+                            >
+                              <ArrowGlyph arrow={arrow} size={24} />
+                            </button>
+                          ) : null
+                        })}
+                      </div>
+                    )}
                     {img ? (
                       <img
                         src={img.url}
@@ -4303,10 +4700,84 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
         )}
       </div>
 
+      {/* Banco de movimientos — tablet/desktop right rail */}
+      {!isPhone && !isCompact && (
+        <aside
+          style={{
+            gridColumn: 3,
+            gridRow: 3,
+            borderLeft: `1px solid ${C.border}`,
+            background: C.surface,
+            overflowY: "auto",
+            padding: "12px 10px",
+            minHeight: 0,
+          }}
+        >
+          {(["camera", "frame"] as const).map((category) => (
+            <section key={category} style={{ marginBottom: 18 }}>
+              <h3
+                style={{
+                  margin: "0 0 8px",
+                  paddingBottom: 6,
+                  borderBottom: `1px solid ${C.border}`,
+                  color: C.ink,
+                  fontFamily: display,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.04em",
+                }}
+              >
+                {category === "camera"
+                  ? "Movimientos de cámara"
+                  : "Movimiento en cuadro"}
+              </h3>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(4, 1fr)",
+                  gap: 6,
+                }}
+              >
+                {ARROW_BANK.filter((arrow) => arrow.category === category).map(
+                  (arrow) => (
+                    <button
+                      key={arrow.id}
+                      type="button"
+                      draggable
+                      onDragStart={(event) =>
+                        handleArrowDragStart(event, arrow.id)
+                      }
+                      onDragEnd={() => setDraggingArrowId(null)}
+                      title={arrow.label}
+                      aria-label={arrow.label}
+                      style={{
+                        height: 54,
+                        border: `1px solid ${C.border}`,
+                        borderRadius: 8,
+                        background: C.surface,
+                        color: C.ink,
+                        cursor: "grab",
+                        display: "grid",
+                        placeItems: "center",
+                        padding: 4,
+                      }}
+                    >
+                      <ArrowGlyph arrow={arrow} size={38} />
+                    </button>
+                  ),
+                )}
+              </div>
+            </section>
+          ))}
+        </aside>
+      )}
+
       {/* Phone bottom filmstrip — always visible alongside the storyboard grid above */}
       {isPhone && (
         <div
           style={{
+            gridRow: 4,
             borderTop: `1px solid ${C.border}`,
             background: C.surface,
             display: "flex",
@@ -5562,6 +6033,57 @@ function App({ editManifestPath }: { editManifestPath: string | null }) {
 }
 
 export default function AppRouter() {
+  if (!isSupabaseConfigured) {
+    return (
+      <main
+        style={{
+          minHeight: "100dvh",
+          display: "grid",
+          placeItems: "center",
+          padding: 24,
+          background: "#f7f7f5",
+          color: "#171717",
+          fontFamily: "'Inter','Segoe UI',sans-serif",
+        }}
+      >
+        <section
+          style={{
+            width: "min(100%, 520px)",
+            border: "1px solid #deded8",
+            borderRadius: 12,
+            background: "#ffffff",
+            padding: 24,
+          }}
+        >
+          <div
+            style={{
+              width: 48,
+              height: 48,
+              marginBottom: 16,
+              borderRadius: 8,
+              background: "#171717",
+              color: "#ffffff",
+              display: "grid",
+              placeItems: "center",
+              fontWeight: 800,
+            }}
+          >
+            SB
+          </div>
+          <h1 style={{ margin: "0 0 10px", fontSize: 22 }}>
+            Configura el proyecto de Supabase
+          </h1>
+          <p style={{ margin: 0, color: "#707070", lineHeight: 1.6 }}>
+            Crea el proyecto nuevo y añade las variables
+            <strong> VITE_SUPABASE_PROJECT_ID </strong> y
+            <strong> VITE_SUPABASE_ANON_KEY </strong> en el archivo
+            <code> .env.local</code>.
+          </p>
+        </section>
+      </main>
+    )
+  }
+
   const manifestPath = new URLSearchParams(window.location.search).get(
     "storyboard",
   )

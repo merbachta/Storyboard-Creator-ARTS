@@ -23,6 +23,8 @@ interface PublicStoryboardManifest {
     name: string
     frames: Array<{
       caption: string
+      aspectRatio?: string
+      movementIds?: string[]
       imageUrl: string | null
       audioUrl: string | null
     }>
@@ -63,6 +65,10 @@ function isPublicStoryboardManifest(
         (frame) =>
           isRecord(frame) &&
           typeof frame.caption === "string" &&
+          (frame.aspectRatio === undefined || typeof frame.aspectRatio === "string") &&
+          (frame.movementIds === undefined ||
+            (Array.isArray(frame.movementIds) &&
+              frame.movementIds.every((movementId) => typeof movementId === "string"))) &&
           isPublicMediaUrl(frame.imageUrl) &&
           isPublicMediaUrl(frame.audioUrl),
       ),
